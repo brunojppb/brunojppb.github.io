@@ -61,7 +61,7 @@ const description = "What I'm currently reading on my Kindle and xteink x4";
         {finished.map((book) => (
           <div class="flex flex-col gap-2.5">
             <BookCover src={coverImage(book)} alt={`${book.title} cover`} status="finished" />
-            <div class="text-xs leading-snug text-ink-secondary">{book.title}</div>
+            <div class="text-xs leading-snug break-words text-ink-secondary">{book.title}</div>
           </div>
         ))}
       </div>

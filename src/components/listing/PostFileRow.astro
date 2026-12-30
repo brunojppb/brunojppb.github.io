@@ -1,0 +1,21 @@
+---
+import FileRow from './FileRow.astro';
+import { postSize, type Post } from '../../lib/posts';
+
+/** The `FileRow` for one post. */
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+---
+
+<FileRow
+  date={post.data.date}
+  size={postSize(post)}
+  title={post.data.title}
+  description={post.data.description}
+  tags={post.data.tags}
+  href={`/entries/${post.id}/`}
+  lang={post.data.lang}
+/>

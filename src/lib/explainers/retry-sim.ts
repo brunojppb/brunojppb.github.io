@@ -8,17 +8,17 @@ export const MAX_RETRIES = 4;
 export const DEFAULT_QUIET_MS = 300;
 
 export type Strategy = 'immediate' | 'backoff';
-export type AppCell = 'fail' | 'ok' | 'wait' | '';
-export type ApiCell = 'hit' | 'quiet' | 'up';
+type AppCell = 'fail' | 'ok' | 'wait' | '';
+type ApiCell = 'hit' | 'quiet' | 'up';
 
-export interface AppRun {
+interface AppRun {
   cells: AppCell[];
   /** The column of each call. */
   calls: number[];
   answered: boolean;
 }
 
-export interface Outage {
+interface Outage {
   strategy: Strategy;
   /** How long the API needs without a call before it is up again. */
   quietMs: number;

@@ -42,7 +42,8 @@ events out. No DOM, no clock, no random number inside. Pass a random order in as
 | Placeholder in the post, alone on its line | `<figure data-explainer="name"></figure>` |
 | First frame, rendered at build time | `EXPLAINERS` in `src/lib/explainers/markup.ts` |
 | Behaviour in the browser | `MOUNTS` in `src/lib/explainers/mount.ts` |
-| Styles, from the tokens in `theme.css` | `src/styles/explainers.css` |
+| Shared styles, from the tokens in `theme.css` | `src/styles/explainers.css` |
+| Styles of the figures of one post | `src/styles/explainers-<post>.css`, imported in `src/styles/global.css` |
 
 Use the shared parts:
 

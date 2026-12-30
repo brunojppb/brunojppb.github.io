@@ -32,12 +32,12 @@ let restoreScroll = 0;
 const held = { left: false, right: false };
 let fireQueued = false;
 
-export function readHiScore(): number {
+function readHiScore(): number {
   const value = Number.parseInt(window.localStorage.getItem(HI_SCORE_KEY) ?? '', 10);
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-export function writeHiScore(hi: number): void {
+function writeHiScore(hi: number): void {
   try {
     window.localStorage.setItem(HI_SCORE_KEY, String(hi));
   } catch {
@@ -222,7 +222,7 @@ export async function openGame(): Promise<void> {
   root.dataset.armed = '';
 }
 
-export async function closeGame(): Promise<void> {
+async function closeGame(): Promise<void> {
   if (!root || !refs) return;
 
   cancelAnimationFrame(frame);

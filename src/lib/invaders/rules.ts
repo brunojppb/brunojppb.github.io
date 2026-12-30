@@ -20,7 +20,7 @@ export const CELL_W = 57.9;
 export const CELL_H = 46.8;
 
 /** One sprite row. Five of them make a 46.8px invader. */
-export const ROW_H = CELL_H / RANKS;
+const ROW_H = CELL_H / RANKS;
 
 export const COLUMN_PITCH = 77.9;
 export const RANK_PITCH = 61.8;
@@ -52,9 +52,9 @@ export const BUNKER_H = ROW_H * BUNKER_ROWS;
 /** Four bunkers with 96px between them, taken as one centred group. */
 export const BUNKERS_W = BUNKER_COUNT * CELL_W + (BUNKER_COUNT - 1) * BUNKER_GAP;
 
-export const PLAYER_ROWS = 4;
+const PLAYER_ROWS = 4;
 export const PLAYER_H = ROW_H * PLAYER_ROWS;
-export const PLAYER_FROM_BOTTOM = 34;
+const PLAYER_FROM_BOTTOM = 34;
 export const PLAYER_TOP = FIELD_H - PLAYER_FROM_BOTTOM - PLAYER_H;
 
 // ---- speeds and timings ----------------------------------------------------

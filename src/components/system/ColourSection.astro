@@ -1,0 +1,102 @@
+---
+import SectionRule from '../shell/SectionRule.astro';
+import { contrastRatio } from '../../lib/contrast';
+import { token } from '../../lib/theme';
+
+/** The colour tokens on `/system/`, with the contrast ratio of each ink. */
+const WINDOW_HEX = token('color-surface-window');
+
+const surfaces = [
+  { name: '--color-surface-page', cls: 'bg-surface-page', hex: token('color-surface-page') },
+  { name: '--color-surface-window', cls: 'bg-surface-window', hex: WINDOW_HEX },
+  { name: '--color-surface-chrome', cls: 'bg-surface-chrome', hex: token('color-surface-chrome') },
+  { name: '--color-surface-code', cls: 'bg-surface-code', hex: token('color-surface-code') },
+];
+
+const inks = [
+  { name: '--color-ink', class: 'text-ink', hex: token('color-ink'), note: null as string | null },
+  { name: '--color-ink-body', class: 'text-ink-body', hex: token('color-ink-body'), note: null },
+  { name: '--color-ink-secondary', class: 'text-ink-secondary', hex: token('color-ink-secondary'), note: null },
+  { name: '--color-ink-muted', class: 'text-ink-muted', hex: token('color-ink-muted'), note: null },
+  { name: '--color-ink-faint', class: 'text-ink-faint', hex: token('color-ink-faint'), note: 'code only' },
+];
+
+const lines = [
+  { name: '--color-line-window', value: token('color-line-window'), class: 'bg-line-window', note: 'window border' },
+  { name: '--color-line-strong', value: token('color-line-strong'), class: 'bg-line-strong', note: 'chips, dividers' },
+  { name: '--color-line-hairline', value: token('color-line-hairline'), class: 'bg-line-hairline', note: 'tab strip, headers' },
+  { name: '--color-line-faint', value: token('color-line-faint'), class: 'bg-line-faint', note: 'row dividers' },
+];
+---
+
+<div class="mt-11">
+  <SectionRule
+    label="00 / COLOUR"
+    tone="accent"
+    meta={`${surfaces.length} SURFACES · ${inks.length} INKS · 1 ACCENT`}
+  />
+  <p class="mt-2 text-2xs tracking-chrome text-ink-muted">ratios measured against --color-surface-window</p>
+</div>
+
+<div class="mt-5 grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+  {
+    surfaces.map((s) => (
+      <div class="border border-line">
+        <div class={`h-16 ${s.cls}`} />
+        <div class="border-t border-line px-3 py-2.5">
+          <div class="text-xs text-ink">{s.name}</div>
+          <div class="mt-0.75 text-2xs tracking-chrome text-ink-muted">{s.hex}</div>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<div class="mt-3.5 grid grid-cols-2 gap-3.5 sm:grid-cols-5">
+  {
+    inks.map((ink) => {
+      const ratio = contrastRatio(ink.hex, WINDOW_HEX);
+      return (
+        <div class="border border-line px-3 py-3.5">
+          <div class={`text-lg leading-tight ${ink.class}`}>Aa</div>
+          <div class="mt-2.5 text-xs text-ink">{ink.name}</div>
+          <div class="mt-0.75 text-2xs tracking-chrome text-ink-muted">
+            {ink.hex} · {ink.note ?? `${ratio.toFixed(1)}:1`}
+          </div>
+        </div>
+      );
+    })
+  }
+</div>
+
+<div class="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+  <div class="border border-line-accent">
+    <div class="flex h-16 items-center bg-accent px-3.5 text-xs text-on-accent">--color-on-accent</div>
+    <div class="border-t border-line-accent px-3 py-2.5">
+      <div class="text-xs text-ink">--color-accent</div>
+      <div class="mt-0.75 text-2xs tracking-chrome text-ink-muted">{token('color-accent')} · fills only</div>
+    </div>
+  </div>
+  <div class="border border-line px-3 py-3.5">
+    <div class="text-lg leading-tight text-accent-lift">Aa →</div>
+    <div class="mt-2.5 text-xs text-ink">--color-accent-lift</div>
+    <div class="mt-0.75 text-2xs tracking-chrome text-ink-muted">{token('color-accent-lift')} · accent as text</div>
+  </div>
+  <div class="border border-line px-3 py-3.5">
+    <div class="text-lg leading-tight text-accent-deep">~/path</div>
+    <div class="mt-2.5 text-xs text-ink">--color-accent-deep</div>
+    <div class="mt-0.75 text-2xs tracking-chrome text-ink-muted">{token('color-accent-deep')} · prompt path</div>
+  </div>
+</div>
+
+<div class="mt-3.5 grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+  {
+    lines.map((line) => (
+      <div class="py-3">
+        <div class={`h-px ${line.class}`} />
+        <div class="mt-2.5 text-xs text-ink">{line.name}</div>
+        <div class="mt-0.75 text-2xs tracking-chrome text-ink-muted">{line.value} · {line.note}</div>
+      </div>
+    ))
+  }
+</div>

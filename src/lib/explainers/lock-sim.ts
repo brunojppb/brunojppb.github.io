@@ -3,7 +3,7 @@ export const RETRY_SECONDS = 5;
 export const RENEW_SECONDS = 5;
 export const DEFAULT_TTL = 10;
 
-export type Phase = 'off' | 'dead' | 'waiting' | 'working' | 'stopping';
+type Phase = 'off' | 'dead' | 'waiting' | 'working' | 'stopping';
 
 export interface Worker {
   id: number;
@@ -36,7 +36,7 @@ export type SimEvent =
   | { type: 'expire'; holder: number; key: LockKey | null }
   | { type: 'acquire' | 'renew' | 'release'; worker: number; ok: boolean; key: LockKey | null };
 
-export interface Tick {
+interface Tick {
   sim: Sim;
   events: SimEvent[];
 }

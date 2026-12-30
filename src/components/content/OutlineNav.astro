@@ -1,0 +1,26 @@
+---
+/** The heading links of the post outline, shared by both `Outline` variants. */
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+  class?: string;
+}
+
+const { headings, class: className } = Astro.props;
+---
+
+<nav aria-label="post outline" class:list={[className, 'flex flex-col gap-2']}>
+  {
+    headings.map((h) => (
+      <a
+        href={`#${h.slug}`}
+        data-outline-link
+        class:list={[
+          'text-xs text-ink-secondary aria-[current=location]:text-accent-lift',
+          h.depth === 3 && 'pl-3',
+        ]}
+      >
+        {'#'.repeat(h.depth)} {h.text}
+      </a>
+    ))
+  }
+</nav>

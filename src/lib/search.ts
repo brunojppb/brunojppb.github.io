@@ -31,10 +31,10 @@ export interface PageEntry {
   url: string;
 }
 
-export type Entry = PostEntry | TagEntry | PageEntry;
+type Entry = PostEntry | TagEntry | PageEntry;
 
 /** Where a post matched. `body` means no title, tag or summary field matched. */
-export type MatchedIn = 'title' | 'tag' | 'description' | 'body';
+type MatchedIn = 'title' | 'tag' | 'description' | 'body';
 
 export interface Result {
   entry: Entry;
@@ -54,7 +54,7 @@ export interface Group {
 
 export const CAPS = { posts: 5, tags: 3, pages: 3 } as const;
 export const RECENT_COUNT = 3;
-export const TOP_TAG_COUNT = 3;
+const TOP_TAG_COUNT = 3;
 
 /** The six tabs as palette pages. */
 export const PAGES: readonly PageEntry[] = TABS.map((tab) => ({

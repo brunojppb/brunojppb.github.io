@@ -121,7 +121,7 @@ function rasterise(): Promise<HTMLCanvasElement> {
   return pending;
 }
 
-export function invalidate(): void {
+function invalidate(): void {
   pageCanvas = null;
   pending = null;
   invalidateGame();
@@ -222,6 +222,23 @@ export function prepare(): void {
   void rasterise().catch(() => undefined);
 }
 
+/** Fills the lit cells of one sprite, with its top left corner at `x`, `y`. */
+function drawSprite(
+  ctx: CanvasRenderingContext2D,
+  cells: ReturnType<typeof gridCells>,
+  x: number,
+  y: number
+): void {
+  const cellW = CELL_W / SPRITE_COLS;
+  const cellH = CELL_H / RANKS;
+  for (let row = 0; row < cells.length; row += 1) {
+    for (let cell = 0; cell < cells[row].length; cell += 1) {
+      if (!cells[row][cell]) continue;
+      ctx.fillRect(x + cell * cellW, y + row * cellH, Math.ceil(cellW), Math.ceil(cellH));
+    }
+  }
+}
+
 /**
  * The game's opening formation, drawn where the real field is about to be.
  *
@@ -247,8 +264,6 @@ function formationCanvas(
   ctx.fillRect(field.left, field.top, field.width, field.height);
 
   const styles = getComputedStyle(document.documentElement);
-  const cellW = CELL_W / SPRITE_COLS;
-  const cellH = CELL_H / RANKS;
   const left = field.left + formationLeftFor(field.width);
 
   for (let rank = 0; rank < RANKS; rank += 1) {
@@ -257,17 +272,7 @@ function formationCanvas(
     for (let col = 0; col < COLUMNS; col += 1) {
       const originX = left + col * COLUMN_PITCH;
       const originY = field.top + FORMATION_TOP + rank * RANK_PITCH;
-      for (let row = 0; row < cells.length; row += 1) {
-        for (let cell = 0; cell < cells[row].length; cell += 1) {
-          if (!cells[row][cell]) continue;
-          ctx.fillRect(
-            originX + cell * cellW,
-            originY + row * cellH,
-            Math.ceil(cellW),
-            Math.ceil(cellH)
-          );
-        }
-      }
+      drawSprite(ctx, cells, originX, originY);
     }
   }
 

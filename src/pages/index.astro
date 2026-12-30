@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PromptLine from '../components/shell/PromptLine.astro';
-import FileRow from '../components/listing/FileRow.astro';
-import { getPosts, postSize, totalPostSize } from '../lib/posts';
+import PostFileRow from '../components/listing/PostFileRow.astro';
+import { getPosts, totalPostSize } from '../lib/posts';
 
 const posts = await getPosts();
 const latest = posts.slice(0, 5);
@@ -47,17 +47,7 @@ const description =
 
   <div class="mt-4">
     {
-      latest.map((post) => (
-        <FileRow
-          date={post.data.date}
-          size={postSize(post)}
-          title={post.data.title}
-          description={post.data.description}
-          tags={post.data.tags}
-          href={`/entries/${post.id}/`}
-          lang={post.data.lang}
-        />
-      ))
+      latest.map((post) => <PostFileRow post={post} />)
     }
   </div>
 

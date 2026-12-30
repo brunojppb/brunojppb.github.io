@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { unified } from '@astrojs/markdown-remark';
 import { rehypeCodeBlock } from './src/lib/rehype-code-block.ts';
+import { rehypeExplainer } from './src/lib/rehype-explainer.ts';
 
 export default defineConfig({
   site: 'https://bpaulino.com',
@@ -24,6 +25,6 @@ export default defineConfig({
     // processor, and Astro warns on every build if you reach it that way.
     // Runs after Shiki has tokenised and coloured the code — see
     // src/lib/rehype-code-block.ts for what it restructures and why.
-    processor: unified({ rehypePlugins: [rehypeCodeBlock] }),
+    processor: unified({ rehypePlugins: [rehypeCodeBlock, rehypeExplainer] }),
   },
 });

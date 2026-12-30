@@ -9,7 +9,7 @@ The site is built with [Astro](https://astro.build/) and [Tailwind CSS v4](https
 and deployed static to [Cloudflare Pages](https://pages.cloudflare.com/). The
 visual language is CONSOLE — a dark, monospaced, terminal-shaped design system.
 The full spec is in `docs/design-system.md`; the rules for working on it are in
-`CLAUDE.md`.
+`AGENTS.md`.
 
 - **Framework:** Astro, output `static`
 - **Styling:** Tailwind CSS v4, tokens in `src/styles/theme.css`

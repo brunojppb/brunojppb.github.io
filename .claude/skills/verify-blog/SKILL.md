@@ -20,7 +20,12 @@ The script builds the site, then runs `pnpm exec serve dist -p 4321` in the back
 It prints `ready: http://localhost:4321` when `/pagefind/pagefind.js` answers. That file is the palette's search code, so ready means the palette can work.
 The build takes about a minute.
 
-Port 4321 is the only port. Two servers cannot run side by side. If something already listens on 4321, the script stops and says so. Do not kill it. Ask the owner.
+The default port is 4321. If something already listens there, the script stops and says so. Do not kill it: another worktree probably owns it. Set `PORT` to a free port for `launch.sh` and `doctor.sh`, and set `BASE_URL` for the drive script:
+
+```bash
+PORT=4322 .claude/skills/verify-blog/scripts/launch.sh
+BASE_URL=http://localhost:4322 node .claude/skills/verify-blog/scripts/drive-palette.mjs
+```
 
 ## Doctor
 

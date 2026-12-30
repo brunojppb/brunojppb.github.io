@@ -70,6 +70,8 @@ So the plan is:
 - **In both cases**, the URL is the same, and the certificate is the same
   (a wildcard cert that covers all your subdomains).
 
+<figure data-explainer="split-dns"></figure>
+
 The certificate piece is the clever bit. Normally, Let’s Encrypt proves you
 control a domain by putting a file at `http://yourdomain/.well-known/...`.
 That doesn’t work for us because the requests we care about never reach the

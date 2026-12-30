@@ -1,6 +1,7 @@
-import { onAction, part } from './dom';
+import { onAction, part, say } from './dom';
 import { createPlayer, replayActions } from './player';
 import { COLUMN_MS, COLUMNS, LANE_PX, settledAt, simulate, statusAt, totals, type Strategy } from './retry-sim';
+import { EASE } from './stage';
 
 /** Real milliseconds for one column. */
 const TICK_MS = 190;
@@ -51,7 +52,7 @@ export function mountRetryTimeline(root: HTMLElement, first: Strategy): void {
       await stage.play(
         mark,
         [{ transform: at(column, lane * LANE_PX) }, { transform: at(column, appLanes.length * LANE_PX) }],
-        { duration: DROP_MS, easing: 'cubic-bezier(.4, 0, .2, 1)' }
+        { duration: DROP_MS, easing: EASE }
       );
     } finally {
       mark.remove();
@@ -64,10 +65,7 @@ export function mountRetryTimeline(root: HTMLElement, first: Strategy): void {
     part(root, 'failed').textContent = String(failed);
     part(root, 'answered').textContent = String(answered);
     part(root, 'clock').textContent = `${((shown * COLUMN_MS) / 1000).toFixed(1)}s`;
-    const status = part(root, 'status');
-    const text = statusAt(outage, shown);
-    // The same sentence again would make a screen reader repeat it.
-    if (status.textContent !== text) status.textContent = text;
+    say(root, statusAt(outage, shown));
   }
 
   /** Stops the motion and shows the first `columns` columns. */

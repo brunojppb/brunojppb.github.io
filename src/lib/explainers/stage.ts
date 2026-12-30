@@ -1,9 +1,15 @@
+/** The easing of every move. */
+export const EASE = 'cubic-bezier(.4, 0, .2, 1)';
+
 const REDUCED = '(prefers-reduced-motion: reduce)';
 
 /** True for the rejection that a cancelled animation produces. */
 export function isCancelled(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
+
+/** False for a wait, which has no keyframes. */
+const isMove = (animation: Animation): boolean => (animation.effect as KeyframeEffect).getKeyframes().length > 0;
 
 /**
  * Owns every animation of one figure. Motion and waiting stop together when the
@@ -22,9 +28,7 @@ export class Stage {
       this.#visible = entry.isIntersecting;
       this.#sync();
     }).observe(root);
-    this.#reduced.addEventListener('change', () => {
-      if (this.#reduced.matches) this.finish();
-    });
+    this.#reduced.addEventListener('change', () => this.#sync());
   }
 
   /** True when the reader asked for less motion. */
@@ -77,9 +81,10 @@ export class Stage {
 
   #sync(): void {
     const run = this.#visible && !this.#paused;
-    for (const animation of this.#live) {
-      if (run) animation.play();
-      else animation.pause();
+    for (const animation of [...this.#live]) {
+      if (!run) animation.pause();
+      else if (this.#reduced.matches && isMove(animation)) animation.finish();
+      else animation.play();
     }
   }
 }

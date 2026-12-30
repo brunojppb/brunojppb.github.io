@@ -1,4 +1,4 @@
-import { onAction, part } from './dom';
+import { onAction, part, say } from './dom';
 import {
   DEFAULT_JOBS,
   DEFAULT_SETTING,
@@ -65,10 +65,7 @@ export function mountMaxStartups(root: HTMLElement): void {
     part(root, 'chance').textContent = String(dropChance(burst.setting, waiting));
     part(root, 'dropped').textContent = String(dropped);
     part(root, 'failed').textContent = String(failedJobs);
-    const status = part(root, 'status');
-    const text = statusAt(burst, shown);
-    // The same sentence again would make a screen reader repeat it.
-    if (status.textContent !== text) status.textContent = text;
+    say(root, statusAt(burst, shown));
   }
 
   /** A changed setting shows its whole result at once, with the same luck, so two settings compare. */

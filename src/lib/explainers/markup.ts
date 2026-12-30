@@ -1,3 +1,4 @@
+import { splitDns } from './split-dns-markup';
 import { BOXES, definitionRows, EDGES, STOP_STUB, type Point } from './chart';
 import { LOCK_MACHINE, transition, type Signal, type State } from './lock-machine';
 import { DEFAULT_TTL, RETRY_SECONDS, type Sim } from './lock-sim';
@@ -158,6 +159,7 @@ function machine(): string {
 }
 
 const EXPLAINERS: Record<string, () => string> = {
+  'split-dns': splitDns,
   'lock-terminals': terminals,
   'lock-pool:acquire': () => pool('acquire'),
   'lock-pool:shutdown': () => pool('shutdown'),

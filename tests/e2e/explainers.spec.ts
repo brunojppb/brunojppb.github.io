@@ -232,6 +232,68 @@ test('the machine follows its signals and ignores the ones a state does not list
   await expect(active).toHaveAttribute('data-state', 'idle');
 });
 
+const HOMELAB_POST = 'https-for-your-homelab';
+
+test('the photos stay in the house with split DNS, and leave it without', async ({ page }) => {
+  const figure = await open(page, HOMELAB_POST, 'split-dns');
+  await press(figure, 'OPEN THE PHOTOS');
+  await expect(part(figure, 'answer')).toHaveText('?');
+  await expect(part(figure, 'status')).toHaveText('At home, split DNS on: no message used the internet.', { timeout: 15_000 });
+  await press(figure, 'TURN SPLIT DNS OFF');
+  await expect(part(figure, 'answer')).toHaveText('CLOUDFLARE IP');
+  await expect(part(figure, 'internet')).toHaveText('6');
+});
+
+test('a press during the walk leaves the phone at its new place', async ({ page }) => {
+  const figure = await open(page, HOMELAB_POST, 'split-dns');
+  await press(figure, 'GO OUT');
+  await press(figure, 'OPEN THE PHOTOS');
+  await expect(figure.locator('[data-node="phone"]')).toContainText('AWAY');
+  const bottom = await figure.locator('[data-node="phone"]').evaluate((el) => el.getBoundingClientRect().bottom);
+  const house = await figure.locator('.explain-house').evaluate((el) => el.getBoundingClientRect().top);
+  expect(bottom).toBeLessThan(house);
+  await expect(part(figure, 'status')).toContainText('The phone asks public DNS');
+  await expect(part(figure, 'status')).toHaveText('Away, split DNS on: 6 of 8 messages used the internet.', { timeout: 20_000 });
+});
+
+test('every setting change says something new', async ({ page }) => {
+  const figure = await open(page, HOMELAB_POST, 'split-dns');
+  for (const [name, start] of [['TURN SPLIT DNS OFF', 'At home, split DNS off'], ['GO OUT', 'Away, split DNS off'], ['TURN SPLIT DNS ON', 'Away, split DNS on']]) {
+    await press(figure, name);
+    await expect(part(figure, 'status')).toContainText(start);
+  }
+});
+
+test('the last message shows the result, and a late pause does not lose it', async ({ page }) => {
+  const figure = await open(page, HOMELAB_POST, 'split-dns');
+  for (let i = 0; i < 6; i++) await press(figure, '+1');
+  await expect(part(figure, 'home')).toHaveText('6');
+  await press(figure, 'PAUSE');
+  await expect(part(figure, 'status')).toHaveText('At home, split DNS on: no message used the internet.');
+  await press(figure, 'PLAY');
+  await expect(figure).toHaveAttribute('data-mode', 'idle');
+  await expect(part(figure, 'home')).toHaveText('6');
+});
+
+test('a longer setting name does not move the controls on a 345px screen', async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 800 });
+  const figure = await open(page, HOMELAB_POST, 'split-dns');
+  const before = await controlBoxes(figure);
+  await press(figure, 'TURN SPLIT DNS OFF');
+  expect(await controlBoxes(figure)).toEqual(before);
+});
+
+test('a paused figure stays paused when the reader asks for less motion', async ({ page }) => {
+  const figure = await open(page, HOMELAB_POST, 'split-dns');
+  await press(figure, 'OPEN THE PHOTOS');
+  await press(figure, 'PAUSE');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(400);
+  await expect(part(figure, 'home')).toHaveText('0');
+  await press(figure, 'PLAY');
+  await expect(part(figure, 'home')).toHaveText('6', { timeout: 10_000 });
+});
+
 const RETRY_POST = 'retrying-api-calls-with-exponential-backoff';
 
 test('an outage without backoff fails every call, and with backoff it ends', async ({ page }) => {

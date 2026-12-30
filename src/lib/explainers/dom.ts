@@ -12,3 +12,9 @@ export function onAction(root: HTMLElement, actions: Record<string, () => void>)
     if (button) actions[button.dataset.do!]?.();
   });
 }
+
+/** Writes the status line. The same text again would make a screen reader repeat it. */
+export function say(root: HTMLElement, text: string): void {
+  const status = part(root, 'status');
+  if (status.textContent !== text) status.textContent = text;
+}

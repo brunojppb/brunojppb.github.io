@@ -1,4 +1,5 @@
 import { onAction, part, say } from './dom';
+import { columnAt } from './geometry';
 import { createPlayer, replayActions } from './player';
 import { COLUMN_MS, COLUMNS, LANE_PX, settledAt, simulate, statusAt, totals, type Strategy } from './retry-sim';
 import { EASE } from './stage';
@@ -7,9 +8,7 @@ import { EASE } from './stage';
 const TICK_MS = 190;
 const DROP_MS = 170;
 
-/** `cqw` follows the width of the track, so nothing is measured. */
-const at = (column: number, y: number): string =>
-  `translate(calc(${(column / COLUMNS) * 100}cqw), ${y}px)`;
+const at = (column: number, y: number): string => columnAt(column, COLUMNS, y);
 
 export function mountRetryTimeline(root: HTMLElement, first: Strategy): void {
   let outage = simulate(first);

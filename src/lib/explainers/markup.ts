@@ -16,6 +16,7 @@ import {
   type PoolScene,
 } from './scenes';
 import { maxStartups } from './max-startups-markup';
+import { redisCluster } from './redis-cluster-markup';
 import { retryTimeline } from './retry-markup';
 import { button, shell, slider, type Shell } from './shell';
 
@@ -166,6 +167,7 @@ const EXPLAINERS: Record<string, () => string> = {
   'lock-pool:crash': () => pool('crash'),
   'lock-machine': machine,
   'max-startups': maxStartups,
+  'redis-cluster': redisCluster,
   'retry:immediate': () => retryTimeline('immediate'),
   'retry:backoff': () => retryTimeline('backoff'),
 };

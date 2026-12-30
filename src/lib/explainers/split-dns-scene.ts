@@ -1,10 +1,5 @@
+import type { Point } from './geometry';
 import type { Message, NodeId, Setting } from './split-dns-sim';
-
-/** `x` in percent of the width, `y` in pixels. */
-export interface Point {
-  x: number;
-  y: number;
-}
 
 export const MAP_HEIGHT = 344;
 /** The top border of the house. */
@@ -45,9 +40,6 @@ export function route({ from, to }: Message, setting: Setting): Point[] {
   if (a.x === b.x || a.y === b.y) return [a, b];
   return [a, to === 'phone' ? { x: b.x, y: a.y } : { x: a.x, y: b.y }, b];
 }
-
-/** `cqw` follows the width of the map, so nothing is measured. */
-export const at = ({ x, y }: Point): string => `translate(calc(${x}cqw - 50%), calc(${y}px - 50%))`;
 
 /** One line for each link of a visit. A message and its answer share a line. */
 export function linkPaths(messages: Message[], setting: Setting, shown: number): string {

@@ -13,6 +13,7 @@ import {
   type Setting,
 } from './max-startups-sim';
 import { button, shell, slider } from './shell';
+import { legend } from './timeline-markup';
 
 /** The chart ends where every connection of every job waits. */
 const MAX_WAITING = MAX_JOBS * FETCHES;
@@ -46,7 +47,10 @@ export function maxStartups(): string {
 <div aria-hidden="true" class="explain-curve"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${curves}</svg><span class="explain-marker" data-part="marker" style="transform:translate(calc(${(waiting / MAX_WAITING) * 100}cqw - 50%), calc(${100 - chance}cqh - 50%))"></span></div>
 <div aria-hidden="true" class="explain-stats"><span>0</span><span>${MAX_WAITING} WAITING</span></div></div>
 <div aria-hidden="true" class="explain-jobs" style="--columns:${FETCHES}">${rows}</div></div>
-<div aria-hidden="true" class="explain-legend"><span><i data-cell="ok"></i>ACCEPTED</span><span><i data-cell="fail"></i>DROPPED</span></div>
+${legend([
+      ['ok', 'ACCEPTED'],
+      ['fail', 'DROPPED'],
+    ])}
 <div class="explain-stats"><span>DROPPED <span data-part="dropped">${dropped}</span></span><span>FAILED JOBS <span data-part="failed">${failedJobs}</span></span></div>`,
     status: statusAt(burst, burst.connections.length),
     controls:

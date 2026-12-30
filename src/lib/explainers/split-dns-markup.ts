@@ -1,5 +1,6 @@
+import { at } from './geometry';
 import { button, shell } from './shell';
-import { at, detailOf, HOUSE_TOP, isUsed, linkPaths, MAP_HEIGHT, NODES, pointOf } from './split-dns-scene';
+import { detailOf, HOUSE_TOP, isUsed, linkPaths, MAP_HEIGHT, NODES, pointOf } from './split-dns-scene';
 import { answerFor, FIRST_SETTING, HOSTNAME, resultText, totals, visit } from './split-dns-sim';
 
 /** The first frame shows a finished visit from home. */

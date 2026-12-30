@@ -12,7 +12,7 @@ In this post, we will explore how we can use Redis as a cache layer for our
 application and as we explore it further, we will see how a Redis Cluster can
 provide us more scalability and reliability.
 
-> **TLDR:** If you are already familiar with Redis and it's just looking for a
+> **TLDR:** If you are already familiar with Redis and are just looking for a
 > way to spin-up a fully configured Redis Cluster using Docker,
 > [here is the Github repo.](https://github.com/brunojppb/redis-cluster-demo)
 > Just clone this repo, go to your terminal, run `docker-compose up` and you
@@ -67,14 +67,14 @@ need fast data access, most often on every request coming through your servers.
 
 It is usually common to start with a single server instance, perhaps connected
 to a database server which can take you a long way. But once you need to scale
-you application across different countries and sometimes different continents,
+your application across different countries and sometimes different continents,
 it probably means that your application needs to be available 24h a day, 7 days
-a week. And robustness and reliability needs to be embedded in your application.
+a week. And robustness and reliability need to be embedded in your application.
 
 You need to start to think about what happens when one of your database servers
 go down, either because of an issue in the network or because of a faulty
 hardware. If you have only a single instance you will be dead in the water. If
-you have backups, it's going to take sometime until you can spin up a new
+you have backups, it's going to take some time until you can spin up a new
 instance, configure it all up to your standards, restore the backup and put it
 back in business.
 
@@ -83,10 +83,13 @@ few hours. Some applications cannot even be offline for a few minutes in the
 entire year. This is where a Cluster with replicas can save your skin when a
 problem like that happens.
 
-A Redis Cluster makes sure that your data is automatically shared across
+A Redis Cluster makes sure that your data is automatically split across
 multiple Redis instances, which will give you a higher level of reliability and
-availability. In case one of those instances experience any kind of failure, the
-other nodes can still serve content normally for your application.
+availability. In case a master node fails, its replica takes over. With the
+settings in this post, that takes a few seconds. By default, the entire cluster
+stops answering for a moment while that happens.
+
+<figure data-explainer="redis-cluster"></figure>
 
 ## Spinning up a Redis cluster
 
@@ -103,7 +106,7 @@ To connect to Redis from your application, you will need a library that can
 perform that for you (Otherwise you have to reinvent the wheel). While I've been
 using [IORedis](https://github.com/luin/ioredis) for a nodeJS application in
 this demo, if you have been using a different language, you will have to look
-for different connectors like [Lettuce for Java](https://lettuce.io/) or perhaps
+for different connectors like [Lettuce for Java](https://redis.github.io/lettuce/) or perhaps
 [go-redis for Go](https://github.com/go-redis/redis).
 
 > The entire setup is ready for you in this
@@ -119,7 +122,7 @@ up several Redis containers, we still need a way to connect them. That is where
 we will be building a special container that can issue commands to Redis in a
 way that it can form a cluster.
 
-at
+At
 [`redis/Dockerfile`](https://github.com/brunojppb/redis-cluster-demo/blob/main/redis/Dockerfile)
 we have the following content:
 
@@ -133,7 +136,7 @@ ENTRYPOINT ["/entrypoint.sh"]
 ```
 
 We will be using this Dockerfile to build our custom Docker image based on
-Redis. The secret sauce here is actually in at
+Redis. The secret sauce here is actually in
 [`redis/entrypoint.sh`](https://github.com/brunojppb/redis-cluster-demo/blob/main/redis/entrypoint.sh).
 Let's have a look at this script:
 
@@ -165,17 +168,17 @@ echo "🚀 Redis cluster ready."
 
 Here we are using the `redis-cli` to issue commands. This command is creating a
 cluster and pointing to the specific Redis instances that will be reachable when
-we start this script. we are using hard-coded IP addresses here that will be
+we start this script. We are using hard-coded IP addresses here that will be
 provided by our `docker-compose.yml` file later on.
 
 This cluster is composed by 3 shards. Each shard has a master node that is
 responsible for all the writes, but also a Replica node that holds a copy of the
-data. A Redis Cluster shard can have up to 500 replicas (at least in AWS). A
+data. On AWS, a shard can have up to 5 replicas. A
 Replica node has the power to take over and become the Master node if the
 current Master becomes unavailable.
 
 Now notice that inside of our `redis` folder we also have a file called
-`redis.conf`. This file will be copied to each Redis container later on so they
+`redis.conf`. This file will be mounted into each Redis container later on so they
 can instruct the Redis instance to work as part of a cluster. Let's have a look
 at its contents:
 
@@ -189,6 +192,9 @@ cluster-enabled yes
 cluster-config-file nodes.conf
 cluster-node-timeout 5000
 appendonly yes
+# Recent Redis versions don't start without this line. The port that the nodes
+# use to talk to each other has no password, so keep it on a private network.
+cluster-bus-port-protected-mode no
 ```
 
 There is not much going on there. The important part is `cluster-enabled yes`
@@ -347,7 +353,7 @@ services:
     environment:
       REDIS_HOSTS: "local:redis_1:6379,local:redis_2:6379,local:redis_3:6379"
     ports:
-      - "5000:8081"
+      - "5050:8081"
     depends_on:
       - redis_1
       - redis_2
@@ -378,7 +384,7 @@ This is a long one, but here is what this `docker-compose.yml` does:
 - Creates several instances of Redis
   - Configure their IP addresses to match the ones used in our `entrypoint.sh`
     script
-  - Copy the `redis.conf` file so they can act as a cluster
+  - Mount the `redis.conf` file so they can act as a cluster
 - Creates a cluster initiator container that is only necessary for executing our
   `entrypoint.sh` script and make the cluster connection
 - Creates a container with the
@@ -447,8 +453,8 @@ module.exports = buildRedisClient;
 ```
 
 This part is very simple. It reads the cluster URLs from the environment and
-creates an instance of `Redis.Cluster` using the RedisIO library. From there on
-we can start issue commands like `redis.set`, `redis.get` or `redis.exists`
+creates an instance of `Redis.Cluster` using the IORedis library. From there on
+we can start issuing commands like `redis.set`, `redis.get` or `redis.exists`
 across our application. Here is how we do that in the demo Express app within
 this repo:
 
@@ -477,8 +483,8 @@ app.post("/search", async (request, response) => {
 ```
 
 If you would like to explore the data stored in the cluster, go to
-`localhost:5000` and browse through the Redis Commander UI. There you should be
-able see all the Master nodes and explore all keys and values.
+`localhost:5050` and browse through the Redis Commander UI. There you should be
+able to see all the Master nodes and explore all keys and values.
 
 ![Redis Cluster Demo Web App](/assets/images/posts/redis_commander_ui.png)
 

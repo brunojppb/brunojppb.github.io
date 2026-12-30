@@ -3,6 +3,7 @@ import { mountLockMachine } from './lock-machine-view';
 import { mountLockPool } from './lock-pool';
 import { mountLockTerminals } from './lock-terminals';
 import { mountMaxStartups } from './max-startups-view';
+import { mountRedisCluster } from './redis-cluster-view';
 import { mountRetryTimeline } from './retry-timeline';
 
 const MOUNTS: Record<string, (root: HTMLElement) => void> = {
@@ -13,6 +14,7 @@ const MOUNTS: Record<string, (root: HTMLElement) => void> = {
   'lock-pool:crash': (root) => mountLockPool(root, 'crash'),
   'lock-machine': mountLockMachine,
   'max-startups': mountMaxStartups,
+  'redis-cluster': mountRedisCluster,
   'retry:immediate': (root) => mountRetryTimeline(root, 'immediate'),
   'retry:backoff': (root) => mountRetryTimeline(root, 'backoff'),
 };

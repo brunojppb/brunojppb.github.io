@@ -294,6 +294,55 @@ test('a paused figure stays paused when the reader asks for less motion', async 
   await expect(part(figure, 'home')).toHaveText('6', { timeout: 10_000 });
 });
 
+const REDIS_POST = 'how-to-use-redis-cluster-for-caching';
+
+test('a replica takes over, and without one the cluster stays down', async ({ page }) => {
+  const figure = await open(page, REDIS_POST, 'redis-cluster');
+  await press(figure, 'STOP redis_1');
+  await expect(part(figure, 'status')).toContainText('redis_1 stopped');
+  await expect(part(figure, 'status')).toContainText('redis_5 took over after 7.5s', { timeout: 15_000 });
+  await expect(part(figure, 'others')).toHaveText('1.0');
+  await press(figure, 'TURN REPLICAS OFF');
+  await expect(part(figure, 'status')).toContainText('No replica takes over');
+  await expect(figure.locator('[data-node="replica"]').first()).toContainText('NO REPLICA');
+});
+
+test('each saved key arrives at its shard, also when the presses are fast', async ({ page }) => {
+  const figure = await open(page, REDIS_POST, 'redis-cluster');
+  for (let i = 0; i < 3; i++) await press(figure, 'SAVE A KEY');
+  await expect(part(figure, 'status')).toHaveText('user:6 has hash slot 6909. It belongs to redis_2, in shard 2.');
+  await expect(part(figure, 'keys')).toHaveText(['user:3', 'user:1user:2user:5user:6', 'user:4']);
+  await expect(figure.locator('.explain-packet')).toHaveCount(0);
+});
+
+test('the trip of a key never runs beside the timeline', async ({ page }) => {
+  const figure = await open(page, REDIS_POST, 'redis-cluster');
+  for (let i = 0; i < 4; i++) await press(figure, 'SAVE A KEY');
+  await expect(figure.locator('.explain-packet')).toHaveCount(1);
+  await press(figure, 'PLAY');
+  await expect(figure.locator('.explain-packet')).toHaveCount(0);
+  await expect(part(figure, 'keys').first()).toHaveText('user:3user:7');
+});
+
+test('each step after a pause shows a new column', async ({ page }) => {
+  const figure = await open(page, REDIS_POST, 'redis-cluster');
+  await press(figure, 'STOP redis_1');
+  await expect(part(figure, 'clock')).toHaveText('1.0s');
+  await press(figure, 'PAUSE');
+  const paused = Number.parseFloat((await part(figure, 'clock').textContent())!);
+  for (const more of [0.5, 1]) {
+    await press(figure, '+500MS');
+    await expect(part(figure, 'clock')).toHaveText(`${(paused + more).toFixed(1)}s`);
+    await expect(figure).toHaveAttribute('data-mode', 'idle');
+  }
+});
+
+test('a full list of keys says that it starts again', async ({ page }) => {
+  const figure = await open(page, REDIS_POST, 'redis-cluster');
+  for (let i = 0; i < 7; i++) await press(figure, 'SAVE A KEY');
+  await expect(part(figure, 'status')).toContainText('The list starts again.');
+});
+
 const RETRY_POST = 'retrying-api-calls-with-exponential-backoff';
 
 test('an outage without backoff fails every call, and with backoff it ends', async ({ page }) => {

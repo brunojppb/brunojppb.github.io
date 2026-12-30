@@ -1,6 +1,6 @@
 [tools]
 node = "26.15.1"
 pnpm = "12.31.0"
-"github:fallow-rs/fallow" = "3.59.1"
+"github:fallow-rs/fallow" = "4.1.0"
 # The registry name `cf` is the Cloud Foundry CLI.
 "npm:cf" = "1.4.0"

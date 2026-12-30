@@ -1,11 +1,9 @@
 {
-  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/v3.59.1/schema.json",
-  "minimumVersion": "3.59.1",
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/v4.1.0/schema.json",
+  "minimumVersion": "4.1.0",
   // Fallow skips hidden folders by default.
   "ignorePatterns": ["!.claude/skills/**"],
   "entry": [
-    // src/pages/entries/[slug].astro loads it with import(), which Fallow does not follow in an .astro script.
-    "src/lib/explainers/mount.ts",
     // Agents run the skill scripts by path.
     ".claude/skills/*/scripts/*.mjs",
     ".claude/skills/*/*.test.ts",
@@ -74,6 +72,7 @@
   "audit": {
     "gate": "new-only",
     "worsened": "error",
-    "gateTestFiles": true
+    "gateTestFiles": true,
+    "failOnFindings": true
   }
 }

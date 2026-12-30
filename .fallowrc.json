@@ -5,9 +5,7 @@
   "ignorePatterns": ["!.claude/skills/**"],
   "entry": [
     // Agents run the skill scripts by path.
-    ".claude/skills/*/scripts/*.mjs",
-    ".claude/skills/*/*.test.ts",
-    ".claude/skills/*/vitest.config.ts"
+    ".claude/skills/*/scripts/*.mjs"
   ],
   // Pagefind writes this module into dist/ during the build.
   "ignoreUnresolvedImports": ["/pagefind/pagefind.js"],
@@ -16,8 +14,7 @@
   // A file joins the first zone it matches.
   "boundaries": {
     "coverage": {
-      "requireAllFiles": true,
-      "allowUnmatched": ["*.config.{ts,mjs}"]
+      "requireAllFiles": true
     },
     "zones": [
       { "name": "pages", "patterns": ["src/pages/**"] },
@@ -32,12 +29,13 @@
       { "name": "styles", "patterns": ["src/styles/**"] },
       { "name": "tests", "patterns": ["tests/**"] },
       { "name": "scripts", "patterns": ["scripts/**"] },
-      { "name": "skills", "patterns": [".claude/skills/**"] }
+      { "name": "skills", "patterns": [".claude/skills/**"] },
+      { "name": "config", "patterns": ["*.config.{ts,mjs}"] }
     ],
     "rules": [
-      { "from": "pages", "allow": ["layouts", "components", "explainers", "lib", "styles"] },
+      { "from": "pages", "allow": ["layouts", "components", "explainers", "lib"] },
       { "from": "layouts", "allow": ["components", "islands", "invaders", "lib", "styles"] },
-      { "from": "components", "allow": ["islands", "lib", "styles"] },
+      { "from": "components", "allow": ["islands", "lib"] },
       { "from": "islands", "allow": ["lib"] },
       { "from": "explainers", "allow": [] },
       { "from": "invaders", "allow": [] },
@@ -45,10 +43,15 @@
       { "from": "lib", "allow": [] },
       { "from": "content", "allow": ["lib"] },
       { "from": "styles", "allow": [] },
-      { "from": "tests", "allow": ["content", "explainers", "invaders", "markdown", "lib"] },
+      { "from": "tests", "allow": ["content", "explainers", "invaders", "lib"] },
       { "from": "scripts", "allow": [] },
-      { "from": "skills", "allow": ["lib"] }
+      { "from": "skills", "allow": ["lib"] },
+      { "from": "config", "allow": ["markdown"] }
     ]
+  },
+  "duplication": {
+    // Test cases repeat their setup on purpose, so that each case reads alone.
+    "tests": { "ignore": true }
   },
   "health": {
     "maxFileLines": 500,
@@ -60,14 +63,18 @@
       },
       {
         "files": [
-          "src/components/**",
-          "src/lib/explainers/{lock-machine-view,lock-pool,lock-terminals,lock-view,runner,stage}.ts",
+          "src/{pages,layouts,components}/**",
+          "src/lib/explainers/**",
           "src/lib/invaders/{game,index,transition,view}.ts"
         ],
-        "maxCrap": 420,
-        "reason": "Playwright tests this browser code, and Fallow cannot see that coverage. 420 is the score of an untested function at the cyclomatic limit of 20, so the other complexity limits still apply."
+        "maxCrap": 421,
+        "reason": "Playwright tests this browser code, and Fallow cannot see that coverage. An untested function at the cyclomatic limit of 20 scores 420, and Fallow reports a score at the limit, so the other complexity limits still apply."
       }
     ]
+  },
+  // failOnFindings does not cover this rule.
+  "rules": {
+    "added-suppression": "error"
   },
   "audit": {
     "gate": "new-only",

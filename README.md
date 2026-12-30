@@ -40,13 +40,13 @@ The full spec is in `docs/design-system.md`; the rules for working on it are in
 
 ## Development
 
-[mise](https://mise.jdx.dev) installs Node, pnpm and `cf` (the Cloudflare CLI),
-locally and in CI through `jdx/mise-action`. Every version is exact. Node and
-pnpm are pinned in three places, and they must agree:
+[mise](https://mise.jdx.dev) installs Node, pnpm, `cf` (the Cloudflare CLI) and
+`fallow` (the code structure checks), locally and in CI through `jdx/mise-action`.
+Every version is exact. Node and pnpm are pinned in three places, and they must agree:
 
 | Place | Pins | Read by |
 |---|---|---|
-| `mise.toml` | Node, pnpm, `cf` | mise locally, and `jdx/mise-action` in CI |
+| `mise.toml` | Node, pnpm, `cf`, `fallow` | mise locally, and `jdx/mise-action` in CI |
 | `.node-version` | Node | Cloudflare Pages, which does not read `mise.toml` |
 | `package.json` `packageManager` | pnpm | Cloudflare Pages, and pnpm itself, which refuses to run as another version |
 
@@ -119,6 +119,7 @@ are fetched from the GitHub API at build time, not hardcoded.
 pnpm check       # astro check — type errors in .astro files
 pnpm test        # vitest — unit tests
 pnpm test:e2e    # playwright — the full e2e suite, four viewports
+pnpm check:fallow  # fallow: unused code, duplicates, complexity, import boundaries
 pnpm urls:check  # confirms every post URL still resolves against a saved build
 ```
 

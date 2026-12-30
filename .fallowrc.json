@@ -1,0 +1,79 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/v3.59.1/schema.json",
+  "minimumVersion": "3.59.1",
+  // Fallow skips hidden folders by default.
+  "ignorePatterns": ["!.claude/skills/**"],
+  "entry": [
+    // src/pages/entries/[slug].astro loads it with import(), which Fallow does not follow in an .astro script.
+    "src/lib/explainers/mount.ts",
+    // Agents run the skill scripts by path.
+    ".claude/skills/*/scripts/*.mjs",
+    ".claude/skills/*/*.test.ts",
+    ".claude/skills/*/vitest.config.ts"
+  ],
+  // Pagefind writes this module into dist/ during the build.
+  "ignoreUnresolvedImports": ["/pagefind/pagefind.js"],
+  // mise installs it, not npm.
+  "ignoreBinaries": ["fallow"],
+  // A file joins the first zone it matches.
+  "boundaries": {
+    "coverage": {
+      "requireAllFiles": true,
+      "allowUnmatched": ["*.config.{ts,mjs}"]
+    },
+    "zones": [
+      { "name": "pages", "patterns": ["src/pages/**"] },
+      { "name": "layouts", "patterns": ["src/layouts/**"] },
+      { "name": "islands", "patterns": ["src/components/islands/**"] },
+      { "name": "components", "patterns": ["src/components/**"] },
+      { "name": "explainers", "patterns": ["src/lib/explainers/**"] },
+      { "name": "invaders", "patterns": ["src/lib/invaders/**"] },
+      { "name": "markdown", "patterns": ["src/lib/rehype-*.ts"] },
+      { "name": "lib", "patterns": ["src/lib/**"] },
+      { "name": "content", "patterns": ["src/content.config.ts"] },
+      { "name": "styles", "patterns": ["src/styles/**"] },
+      { "name": "tests", "patterns": ["tests/**"] },
+      { "name": "scripts", "patterns": ["scripts/**"] },
+      { "name": "skills", "patterns": [".claude/skills/**"] }
+    ],
+    "rules": [
+      { "from": "pages", "allow": ["layouts", "components", "explainers", "lib", "styles"] },
+      { "from": "layouts", "allow": ["components", "islands", "invaders", "lib", "styles"] },
+      { "from": "components", "allow": ["islands", "lib", "styles"] },
+      { "from": "islands", "allow": ["lib"] },
+      { "from": "explainers", "allow": [] },
+      { "from": "invaders", "allow": [] },
+      { "from": "markdown", "allow": ["explainers", "lib"] },
+      { "from": "lib", "allow": [] },
+      { "from": "content", "allow": ["lib"] },
+      { "from": "styles", "allow": [] },
+      { "from": "tests", "allow": ["content", "explainers", "invaders", "markdown", "lib"] },
+      { "from": "scripts", "allow": [] },
+      { "from": "skills", "allow": ["lib"] }
+    ]
+  },
+  "health": {
+    "maxFileLines": 500,
+    "thresholdOverrides": [
+      {
+        "files": ["tests/**", "**/*.test.ts"],
+        "maxFileLines": 1000,
+        "reason": "Test files hold many short cases."
+      },
+      {
+        "files": [
+          "src/components/**",
+          "src/lib/explainers/{lock-machine-view,lock-pool,lock-terminals,lock-view,runner,stage}.ts",
+          "src/lib/invaders/{game,index,transition,view}.ts"
+        ],
+        "maxCrap": 420,
+        "reason": "Playwright tests this browser code, and Fallow cannot see that coverage. 420 is the score of an untested function at the cyclomatic limit of 20, so the other complexity limits still apply."
+      }
+    ]
+  },
+  "audit": {
+    "gate": "new-only",
+    "worsened": "error",
+    "gateTestFiles": true
+  }
+}

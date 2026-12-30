@@ -260,3 +260,22 @@ test('the timeline steps, plays to its end, and starts again', async ({ page }) 
   await press(figure, '+100MS');
   await expect(part(figure, 'clock')).toHaveText('0.1s');
 });
+
+const GITLAB_POST = 'allowing-more-connections-on-self-hosted-gitlab';
+
+test('the default drops connections at random, and the fix takes the same jobs', async ({ page }) => {
+  const figure = await open(page, GITLAB_POST, 'max-startups');
+  await expect(part(figure, 'dropped')).not.toHaveText('0');
+  await press(figure, 'TRY 60:60:300');
+  await expect(part(figure, 'status')).toHaveText('All 4 jobs got every repository. The server dropped nothing.');
+  await figure.getByRole('slider', { name: 'PARALLEL JOBS', exact: true }).fill('10');
+  await expect(part(figure, 'status')).toContainText('jobs failed');
+});
+
+test('the builds play to their end, and one job is always safe', async ({ page }) => {
+  const figure = await open(page, GITLAB_POST, 'max-startups');
+  await figure.getByRole('slider').fill('1');
+  await press(figure, 'START THE BUILDS');
+  await expect(part(figure, 'waiting')).toHaveText('10');
+  await expect(part(figure, 'status')).toHaveText('The job got every repository. The server dropped nothing.');
+});

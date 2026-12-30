@@ -88,11 +88,13 @@
 /* START and STOP trade places. The button keeps its width. */
 .explain-button[data-do^='toggle'] { min-width: 124px }
 
-.explain-button[data-do='backoff'] { min-width: 160px }
+.explain-button[data-do='backoff'],
+.explain-button[data-do='setting'] { min-width: 160px }
 
 @media (max-width: 639px) {
   .explain-button { flex: 1 1 0 }
-  .explain-button[data-do='backoff'] { flex-basis: 100% }
+  .explain-button[data-do='backoff'],
+  .explain-button[data-do='setting'] { flex-basis: 100% }
   .explain-button[data-kind='signal'] { flex: 1 0 auto }
   .explain-button[data-kind='main']:not([data-do^='toggle']) { flex-basis: 100% }
 }

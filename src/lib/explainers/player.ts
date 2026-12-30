@@ -11,3 +11,35 @@ export function createPlayer(root: HTMLElement, step: () => Promise<void>): { st
   });
   return { stage, runner };
 }
+
+interface Replay {
+  atEnd: () => boolean;
+  /** Stops the motion and shows the figure before its first step. */
+  rewind: () => void;
+}
+
+/** Actions for a figure that plays from a start to an end. At the end, each one starts again. */
+export function replayActions(
+  root: HTMLElement,
+  runner: Runner,
+  { atEnd, rewind }: Replay
+): Record<'start' | 'play' | 'step', () => void> {
+  return {
+    start() {
+      rewind();
+      runner.run(atEnd);
+    },
+    play() {
+      if (root.dataset.mode === 'running') {
+        runner.pause();
+        return;
+      }
+      if (atEnd()) rewind();
+      runner.run(atEnd);
+    },
+    step() {
+      if (atEnd()) rewind();
+      runner.step();
+    },
+  };
+}

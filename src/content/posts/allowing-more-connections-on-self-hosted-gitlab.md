@@ -64,6 +64,7 @@ MaxStartups 10:30:100
 
 This configuration means: starting with `10` pending to authenticate
 connections, our server will start dropping `30%` of new connection attempts.
+That percentage grows linearly as the queue gets longer.
 Once our queue of pending connections reaches `100`, all new connections will be
 dropped with no mercy.
 
@@ -72,6 +73,8 @@ noticed that some jobs were fetching 10 different repositories in parallel
 during the build and aggregating them to build a
 [Docker image](<https://en.wikipedia.org/wiki/Docker_(software)>). We were
 really playing the dice when running those builds 😅.
+
+<figure data-explainer="max-startups"></figure>
 
 With that in mind, we tweaked MaxStartups with the following values:
 

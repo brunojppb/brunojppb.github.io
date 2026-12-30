@@ -1,0 +1,66 @@
+/* The figure of the self-hosted GitLab post. */
+
+/* ---- max startups ------------------------------------------ */
+
+.explain-startups {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+}
+
+@media (min-width: 640px) {
+  .explain-startups { grid-template-columns: 1fr 1fr }
+}
+
+.explain-startups .explain-stats { padding: 0 }
+
+.explain-curve {
+  position: relative;
+  height: 132px;
+  margin: calc(var(--spacing) * 2) 0;
+  border-bottom: 1px solid var(--color-line-strong);
+  border-left: 1px solid var(--color-line-strong);
+  container-type: size;
+}
+
+@media (min-width: 640px) {
+  .explain-curve { height: 148px }
+}
+
+.explain-curve svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.explain-curve path {
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The values in use. The other line stays, so the two compare. */
+.explain-curve path[data-on='true'] {
+  stroke: var(--color-accent);
+  stroke-dasharray: none;
+  stroke-width: 2px;
+}
+
+.explain-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  background: var(--color-ink);
+}
+
+.explain-jobs {
+  --name: 7ch;
+  --lane: 20px;
+}
+
+.explain-jobs .explain-lane { grid-template-columns: var(--name) 1fr 7ch }
+.explain-jobs .explain-lane[data-on='false'] { visibility: hidden }
+.explain-jobs [data-part='result'] { text-align: right }

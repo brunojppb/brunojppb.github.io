@@ -19,3 +19,22 @@ export const shell = (s: Shell): string => `
 <p class="explain-status" role="status" aria-live="polite" data-part="status">${s.status}</p>
 <div class="explain-controls">${s.controls}</div>
 <figcaption>${s.caption}</figcaption>`;
+
+interface Slider {
+  action: string;
+  label: string;
+  /** The `data-part` that shows the value. */
+  part: string;
+  min: number;
+  max: number;
+  step?: number;
+  value: number;
+  /** The value as the reader sees it. */
+  text: string;
+  /** The value as a screen reader says it. */
+  spoken: string;
+}
+
+/** A labelled slider above the buttons. */
+export const slider = (s: Slider): string =>
+  `<label class="explain-range"><span>${s.label} <span aria-hidden="true" data-part="${s.part}">${s.text}</span></span><input type="range" min="${s.min}" max="${s.max}" step="${s.step ?? 1}" value="${s.value}" aria-valuetext="${s.spoken}" autocomplete="off" data-do="${s.action}"></label>`;

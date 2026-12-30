@@ -1,5 +1,5 @@
 import { onAction, part } from './dom';
-import { createPlayer } from './player';
+import { createPlayer, replayActions } from './player';
 import { COLUMN_MS, COLUMNS, LANE_PX, settledAt, simulate, statusAt, totals, type Strategy } from './retry-sim';
 
 /** Real milliseconds for one column. */
@@ -96,32 +96,12 @@ export function mountRetryTimeline(root: HTMLElement, first: Strategy): void {
     show(COLUMNS);
   }
 
-  const toEnd = () => runner.run(() => shown >= COLUMNS);
-  const rewind = () => {
-    if (shown >= COLUMNS) show(0);
-  };
-
   onAction(root, {
-    break() {
-      show(0);
-      toEnd();
-    },
+    ...replayActions(root, runner, { atEnd: () => shown >= COLUMNS, rewind: () => show(0) }),
     backoff() {
       const strategy = outage.strategy === 'backoff' ? 'immediate' : 'backoff';
       root.querySelector('[data-do="backoff"]')!.textContent = `TURN BACKOFF ${strategy === 'backoff' ? 'OFF' : 'ON'}`;
       change(strategy, outage.quietMs);
-    },
-    play() {
-      if (root.dataset.mode === 'running') {
-        runner.pause();
-        return;
-      }
-      rewind();
-      toEnd();
-    },
-    step() {
-      rewind();
-      runner.step();
     },
   });
 

@@ -8,6 +8,7 @@ import {
   tick,
   type Sim,
 } from '../../src/lib/explainers/lock-sim';
+import { describeSecond, noHolder, wording } from '../../src/lib/explainers/pool-text';
 
 const run = (sim: Sim, seconds: number): Sim =>
   Array.from({ length: seconds }).reduce<Sim>((s) => tick(s).sim, sim);
@@ -39,20 +40,53 @@ describe('acquire', () => {
 });
 
 describe('expiry', () => {
-  it('never lets two workers run when the key outlives the renewal interval', () => {
-    for (let ttl = RENEW_SECONDS + 1; ttl <= 20; ttl++) {
+  it('never lets two workers run when the key lasts until the renewal', () => {
+    for (let ttl = RENEW_SECONDS; ttl <= 20; ttl++) {
       for (const sim of everyPool(ttl)) expect(run(sim, 60).overlap).toBe(0);
     }
   });
 
   it('lets two workers run when the key expires before the renewal', () => {
-    const sim = run(pool(3, [5, 3, 4]), 4);
-    expect(sim.overlap).toBeGreaterThan(0);
+    for (let ttl = 3; ttl < RENEW_SECONDS; ttl++) {
+      expect([...everyPool(ttl)].some((sim) => run(sim, 20).overlap > 0)).toBe(true);
+    }
+  });
+
+  it('acquires the lock again when a renewal finds no key', () => {
+    const { sim, events } = tick(run(pool(RENEW_SECONDS, [4, 3, 2]), RENEW_SECONDS - 1));
+    expect(events.map((e) => e.type)).toEqual(['expire', 'acquire']);
+    expect(sim.key).toEqual({ holder: 4, expiresIn: RENEW_SECONDS });
+    expect(describeSecond(events, sim)).toBe('Worker 4 set the key and has the lock.');
   });
 
   it('stops the first worker when its renewal finds another holder', () => {
     const { events } = tick(run(pool(3, [5, 3, 4]), 4));
     expect(events).toContainEqual(expect.objectContaining({ type: 'renew', worker: 4, ok: false }));
+  });
+});
+
+describe('messages', () => {
+  it('shows a successful EXPIRE only for a key that exists', () => {
+    for (let ttl = 3; ttl <= 20; ttl++) {
+      let sim = pool(ttl, [2, 3, 4]);
+      for (let second = 0; second < 60; second++) {
+        const { sim: next, events } = tick(sim);
+        const expired = events.some((e) => e.type === 'expire');
+        for (const event of events) {
+          if (event.type === 'expire') continue;
+          const [request, reply] = wording(event, ttl);
+          if (request.startsWith('EXPIRE')) expect([expired, reply]).toEqual([false, '1']);
+        }
+        sim = next;
+      }
+    }
+  });
+
+  it('names the real reason when there is no holder to remove', () => {
+    const start = pool(10, [2, 3, 4]);
+    expect(noHolder(crashWorker(start, 4))).toContain('already crashed');
+    expect(noHolder(stopWorker(start, 4))).toContain('already stops');
+    expect(noHolder({ ...start, key: null })).toContain('No worker holds the key');
   });
 });
 

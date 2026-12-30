@@ -1,11 +1,13 @@
 import { definitionRows, route, type Point } from './chart';
 import { part } from './dom';
+import { RETRY_SECONDS } from './lock-sim';
 import { LOCK_MACHINE, transition, type Signal, type State } from './lock-machine';
 import { Stage } from './stage';
 
 /** Milliseconds the token needs to cross the full width of the chart. */
 const CROSSING_MS = 900;
 const MIN_TRAVEL_MS = 260;
+const READ_MS = 600;
 
 const at = ([x, y]: Point): string => `translate(calc(${x}cqw - 50%), calc(${y}cqh - 50%))`;
 
@@ -23,7 +25,7 @@ function travel(points: Point[]): { keyframes: Keyframe[]; duration: number } {
 function describe(state: State): string {
   const { invoke, to } = LOCK_MACHINE[state];
   if (invoke && to.onDone) return `Now in ${state}. ${invoke}() runs. Does it resolve or reject?`;
-  if (to.after) return `Now in ${state}. A 5 second timer runs.`;
+  if (to.after) return `Now in ${state}. A ${RETRY_SECONDS} second timer runs.`;
   return `Now in ${state}. It waits for TRY_ACQUIRE_LOCK.`;
 }
 
@@ -41,7 +43,10 @@ export function mountLockMachine(root: HTMLElement): void {
 
   function render(taken?: Signal): void {
     for (const box of root.querySelectorAll<HTMLElement>('[data-state]')) {
-      box.dataset.active = String(box.dataset.state === state);
+      const active = box.dataset.state === state;
+      box.dataset.active = String(active);
+      if (active) box.setAttribute('aria-current', 'true');
+      else box.removeAttribute('aria-current');
     }
     for (const button of buttons) {
       button.dataset.listed = String(transition(state, button.dataset.signal as Signal) !== null);
@@ -67,7 +72,9 @@ export function mountLockMachine(root: HTMLElement): void {
     light(signal === 'STOP' ? 'STOP' : `${state}:${signal}`);
     render(signal);
     const { keyframes, duration } = travel(route(state, signal));
-    await stage.play(token, keyframes, { duration, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+    // Without motion, the lit arrow and the lit row stay long enough to read.
+    if (stage.reduced) await stage.wait(READ_MS);
+    else await stage.play(token, keyframes, { duration, easing: 'cubic-bezier(.4, 0, .2, 1)' });
     state = next;
     render();
     say(describe(state));

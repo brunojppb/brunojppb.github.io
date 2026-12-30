@@ -94,7 +94,8 @@ function act(sim: Sim, worker: Worker): Tick {
     };
   }
 
-  const type = worker.phase === 'working' ? 'renew' : 'acquire';
+  // A renewal that finds no key acquires the lock again, as `renewLock` in the post does.
+  const type = worker.phase === 'working' && sim.key ? 'renew' : 'acquire';
   const ok = sim.key === null || (type === 'renew' && sim.key.holder === id);
   const key = ok ? mine : sim.key;
   const change: Partial<Worker> = ok

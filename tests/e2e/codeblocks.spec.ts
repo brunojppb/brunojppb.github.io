@@ -9,9 +9,7 @@ import { test, expect } from '@playwright/test';
  */
 const ROUTES = [
   '/system/',
-  '/entries/distributed-lock-in-node-js/', // 16 fences
-  '/entries/https-for-your-homelab/', // 19 fences
-];
+  '/entries/distributed-lock-in-node-js/',  '/entries/https-for-your-homelab/',];
 
 for (const route of ROUTES) {
   test(`${route}: each source line is its own block element`, async ({ page }) => {

@@ -1,4 +1,5 @@
 import { LOCK_MACHINE, type Signal, type State } from './lock-machine';
+import { RENEW_SECONDS, RETRY_SECONDS } from './lock-sim';
 import { BLANK } from './scenes';
 
 export type Point = readonly [x: number, y: number];
@@ -45,7 +46,7 @@ export const EDGES: Edge[] = [
     from: 'waiting_to_acquire_lock',
     signals: ['after'],
     points: [[24, 57], [24, 43]],
-    labels: [{ text: 'after 5s', at: [24, 50], side: 'right' }],
+    labels: [{ text: `after ${RETRY_SECONDS}s`, at: [24, 50], side: 'right' }],
   },
   {
     from: 'acquiring_lock',
@@ -57,7 +58,7 @@ export const EDGES: Edge[] = [
     from: 'working',
     signals: ['after'],
     points: [[76, 71], [76, 85]],
-    labels: [{ text: 'after 5s', at: [76, 78], side: 'left' }],
+    labels: [{ text: `after ${RENEW_SECONDS}s`, at: [76, 78], side: 'left' }],
   },
   {
     from: 'renew_lock',
@@ -106,7 +107,7 @@ export function route(from: State, signal: Signal): Point[] {
   return [[x < 50 ? 40 : 60, y], [50, y], ...STOP_STUB];
 }
 
-/** What the post's config says about a state, one row per line of the panel. */
+/** What the machine's config says about a state, one row per line of the panel. */
 export function definitionRows(state: State): { text: string; signal: string }[] {
   const { invoke, to } = LOCK_MACHINE[state];
   const rows = [

@@ -1,5 +1,5 @@
 import { onAction, part } from './dom';
-import { startWorker, stopWorker, tick, type SimEvent } from './lock-sim';
+import { RETRY_SECONDS, startWorker, stopWorker, tick, type SimEvent } from './lock-sim';
 import { LockView, SECOND_MS } from './lock-view';
 import { firstLog, SERVERS, serverSim, startCommand, startLog, visibleRows, WORK_LOG } from './scenes';
 
@@ -9,7 +9,7 @@ const WATCH_SECONDS = 7;
 function printed(event: SimEvent): string[] {
   if (event.type === 'acquire') return ['Trying to acquire lock', ...(event.ok ? WORK_LOG : [])];
   if (event.type === 'renew') return ['Renewing lock', ...(event.ok ? WORK_LOG : [])];
-  return event.type === 'release' ? ['Releasing lock'] : [];
+  return [];
 }
 
 export function mountLockTerminals(root: HTMLElement): void {
@@ -34,11 +34,12 @@ export function mountLockTerminals(root: HTMLElement): void {
       view.say(
         event.ok
           ? `${serverOf(event.worker)} acquired the lock and starts to work.`
-          : `${serverOf(event.worker)} finds the lock taken. It tries again in 5 seconds.`
+          : `${serverOf(event.worker)} finds the lock taken. It tries again in ${RETRY_SECONDS} seconds.`
       );
     }
     for (const id of leaving) {
-      if (phaseOf(id) === 'off') print(id, `${startCommand(id)} █`);
+      // The worker prints this line also when it does not hold the lock.
+      if (phaseOf(id) === 'off') print(id, 'Releasing lock', `${startCommand(id)} █`);
     }
     render();
   });
@@ -79,7 +80,7 @@ export function mountLockTerminals(root: HTMLElement): void {
     'toggle-1': () => toggle(1),
     'toggle-2': () => toggle(2),
     play: () => view.togglePlay(),
-    step: () => view.runner.run(() => true),
+    step: () => view.runner.step(),
     reset() {
       view.runner.reset();
       sim = serverSim();

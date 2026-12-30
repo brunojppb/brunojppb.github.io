@@ -17,7 +17,7 @@ this repository does about it.
 | Prevent the double-tap zoom on buttons. | `touch-action: manipulation` |
 | When the reader drags something, call `setPointerCapture` on `pointerdown`, so a finger that slides off keeps the drag. | Prefer `<input type="range">` |
 | Do heavy computation in a web worker. A worker can also draw with `OffscreenCanvas`. | Not needed so far |
-| Check accessibility: emulate color blindness, low contrast and blur, read the accessibility tree, and listen with VoiceOver. | axe runs in `pnpm test:e2e` |
+| Check accessibility: emulate color blindness, low contrast and blur, read the accessibility tree, and listen with VoiceOver. | axe runs on every figure in `explainers.spec.ts` |
 | Use paint flashing in the DevTools Rendering tab to find paints you did not expect. The FPS counter there is not accurate, because open DevTools slow the page. | Manual check |
 | You do not need a library. | No dependency |
 
@@ -69,4 +69,6 @@ If a canvas is the only way:
   includes a start on scroll. https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
 - One polite live region tells what happened, in a sentence. Update it on events, not on each tick.
   https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions
-- Do not use color alone. A word names every state.
+- Do not use color alone. A word names every state, and an ignored control has a dashed border.
+- Do not put `<output>` in a `<label>`. It takes the label, and it is a second live region.
+- Reduced motion removes the move, not the information. Show the same content at rest, and hold it.

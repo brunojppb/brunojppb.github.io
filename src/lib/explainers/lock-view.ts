@@ -31,7 +31,7 @@ export class LockView {
 
   togglePlay(): void {
     if (this.root.dataset.mode === 'running') this.runner.pause();
-    else this.runner.run(() => false);
+    else this.runner.play();
   }
 
   say(text: string): void {

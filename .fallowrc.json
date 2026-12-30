@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/v4.1.0/schema.json",
+  "minimumVersion": "4.1.0",
+  // Fallow skips hidden folders by default.
+  "ignorePatterns": ["!.claude/skills/**"],
+  "entry": [
+    // Agents run the skill scripts by path.
+    ".claude/skills/*/scripts/*.mjs"
+  ],
+  // Pagefind writes this module into dist/ during the build.
+  "ignoreUnresolvedImports": ["/pagefind/pagefind.js"],
+  // mise installs it, not npm.
+  "ignoreBinaries": ["fallow"],
+  // A file joins the first zone it matches.
+  "boundaries": {
+    "coverage": {
+      "requireAllFiles": true
+    },
+    "zones": [
+      { "name": "pages", "patterns": ["src/pages/**"] },
+      { "name": "layouts", "patterns": ["src/layouts/**"] },
+      { "name": "islands", "patterns": ["src/components/islands/**"] },
+      { "name": "components", "patterns": ["src/components/**"] },
+      { "name": "explainers", "patterns": ["src/lib/explainers/**"] },
+      { "name": "invaders", "patterns": ["src/lib/invaders/**"] },
+      { "name": "markdown", "patterns": ["src/lib/rehype-*.ts"] },
+      { "name": "lib", "patterns": ["src/lib/**"] },
+      { "name": "content", "patterns": ["src/content.config.ts"] },
+      { "name": "styles", "patterns": ["src/styles/**"] },
+      { "name": "tests", "patterns": ["tests/**"] },
+      { "name": "scripts", "patterns": ["scripts/**"] },
+      { "name": "skills", "patterns": [".claude/skills/**"] },
+      { "name": "config", "patterns": ["*.config.{ts,mjs}"] }
+    ],
+    "rules": [
+      { "from": "pages", "allow": ["layouts", "components", "explainers", "lib"] },
+      { "from": "layouts", "allow": ["components", "islands", "invaders", "lib", "styles"] },
+      { "from": "components", "allow": ["islands", "lib"] },
+      { "from": "islands", "allow": ["lib"] },
+      { "from": "explainers", "allow": [] },
+      { "from": "invaders", "allow": [] },
+      { "from": "markdown", "allow": ["explainers", "lib"] },
+      { "from": "lib", "allow": [] },
+      { "from": "content", "allow": ["lib"] },
+      { "from": "styles", "allow": [] },
+      { "from": "tests", "allow": ["content", "explainers", "invaders", "lib"] },
+      { "from": "scripts", "allow": [] },
+      { "from": "skills", "allow": ["lib"] },
+      { "from": "config", "allow": ["markdown"] }
+    ]
+  },
+  "duplication": {
+    // Test cases repeat their setup on purpose, so that each case reads alone.
+    "tests": { "ignore": true }
+  },
+  "health": {
+    "maxFileLines": 500,
+    "thresholdOverrides": [
+      {
+        "files": ["tests/**", "**/*.test.ts"],
+        "maxFileLines": 1000,
+        "reason": "Test files hold many short cases."
+      },
+      {
+        "files": [
+          "src/{pages,layouts,components}/**",
+          "src/lib/explainers/**",
+          "src/lib/invaders/{game,index,transition,view}.ts"
+        ],
+        "maxCrap": 421,
+        "reason": "Playwright tests this browser code, and Fallow cannot see that coverage. An untested function at the cyclomatic limit of 20 scores 420, and Fallow reports a score at the limit, so the other complexity limits still apply."
+      }
+    ]
+  },
+  // failOnFindings does not cover this rule.
+  "rules": {
+    "added-suppression": "error"
+  },
+  "audit": {
+    "gate": "new-only",
+    "worsened": "error",
+    "gateTestFiles": true,
+    "failOnFindings": true
+  }
+}

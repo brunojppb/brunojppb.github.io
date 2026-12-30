@@ -9,6 +9,7 @@
     "build": "astro build --force && pagefind --site dist --force-language en",
     "preview": "astro preview",
     "check": "astro check",
+    "check:fallow": "fallow --quiet --fail-on-findings",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "books:covers": "node scripts/fetch-book-covers.mjs",

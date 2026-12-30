@@ -34,7 +34,7 @@ A merge to `master` deploys to production.
 
 ## Setup
 
-mise installs Node, pnpm and `cf` (the Cloudflare CLI) from `mise.toml`. Use pnpm, never npm.
+mise installs Node, pnpm, `cf` (the Cloudflare CLI) and `fallow` from `mise.toml`. Use pnpm, never npm.
 Versions are exact, never ranges. A pnpm bump in `mise.toml` also needs `packageManager` in
 `package.json` changed, and a Node bump also needs `.node-version` changed. Each new worktree needs
 its own install.
@@ -54,6 +54,8 @@ pnpm check                                   # types, in .astro files too
 pnpm test                                    # unit tests
 pnpm test:e2e                                # builds, then serves on port 4321
 pnpm build && pnpm exec serve dist -p 4321   # verify against the build, not the dev server
+fallow audit --base origin/master            # code structure, only what your change adds
+pnpm check:fallow                            # code structure, the whole repository
 ```
 
 `pnpm test:e2e` always uses port 4321, so only one worktree can run it at a time. If the port is
@@ -62,6 +64,21 @@ taken, another agent is probably testing. Wait for it, and never stop a server y
 Verify visually at all four test viewports (390, 768, 1024, 1440) with Playwright before calling
 any page done. The `verify-blog` skill starts the built site and drives it. The
 `verify-search-grouping` skill checks `src/lib/search.ts`.
+
+### Fallow
+
+[Fallow](https://github.com/fallow-rs/fallow) finds unused code, duplicate code, complex functions,
+long files and imports that cross a boundary. The limits, the zones and the allowed imports are in
+`.fallowrc.json`.
+
+- Run `fallow audit --base origin/master` before you open a pull request. Fix every real finding
+  that your change adds.
+- Put a new file in the zone that matches its job. A file outside every zone is a finding.
+- Split a long file by responsibility, not into numbered parts.
+- When a finding is wrong, change `.fallowrc.json` so that the whole class of wrong findings stops,
+  and give the reason there. Never add a suppression comment to the code.
+- Never change the config to hide a real finding. Ask before you allow a new import between zones or
+  raise a limit.
 
 ## Pull requests that change the UI
 

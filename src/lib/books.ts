@@ -47,7 +47,7 @@ export function sortFinished(books: Book[]): Book[] {
 }
 
 /** The key a book's cover file is saved under — matches `scripts/fetch-book-covers.mjs`. */
-export function coverKey(book: Pick<Book, 'isbn' | 'title'>): string {
+function coverKey(book: Pick<Book, 'isbn' | 'title'>): string {
   return book.isbn ?? book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 }
 

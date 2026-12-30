@@ -40,7 +40,7 @@ export interface PagefindModule {
 }
 
 /** Everything the palette needs before the first keystroke. */
-export interface Catalog {
+interface Catalog {
   /** The `N INDEXED` count and the `in N files` miss line. */
   postCount: number;
   /** The newest posts, newest first. */
@@ -56,7 +56,7 @@ export interface SearchSession {
 }
 
 /** Thrown when the index cannot load: no bundle (dev, failed build) or a network error. */
-export class SearchUnavailable extends Error {
+class SearchUnavailable extends Error {
   constructor(cause: unknown) {
     super('search index unavailable', { cause });
   }

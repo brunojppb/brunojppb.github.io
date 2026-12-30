@@ -1,6 +1,6 @@
 import { isCancelled, type Stage } from './stage';
 
-export type RunnerMode = 'idle' | 'running' | 'paused';
+type RunnerMode = 'idle' | 'running' | 'paused';
 
 /** Repeats one step of a figure until a goal is met or the reader stops it. */
 export class Runner {

@@ -241,6 +241,21 @@ export function render(refs: Refs, s: GameState): void {
         : 'dead';
   }
 
+  renderBunkers(refs, s);
+
+  refs.player.style.transform = `translate3d(${s.playerX}px, 0, 0)`;
+  toggle(refs.player, 'respawning', s.now < s.respawnUntil);
+  toggle(refs.field, 'hit', s.now < s.hitUntil);
+  toggle(refs.field, 'dim', s.phase === 'paused');
+
+  refs.shot.hidden = s.shot === null;
+  if (s.shot) refs.shot.style.transform = `translate3d(${s.shot.x}px, ${s.shot.y}px, 0)`;
+
+  renderBombs(refs, s);
+  renderPanels(refs, s);
+}
+
+function renderBunkers(refs: Refs, s: GameState): void {
   for (let i = 0; i < refs.bunkerPres.length; i += 1) {
     const bunker = s.bunkers[i];
     const pre = refs.bunkerPres[i];
@@ -254,23 +269,15 @@ export function render(refs: Refs, s: GameState): void {
       if (line.textContent !== rows[row]) line.textContent = rows[row];
     }
   }
+}
 
-  refs.player.style.transform = `translate3d(${s.playerX}px, 0, 0)`;
-  toggle(refs.player, 'respawning', s.now < s.respawnUntil);
-  toggle(refs.field, 'hit', s.now < s.hitUntil);
-  toggle(refs.field, 'dim', s.phase === 'paused');
-
-  refs.shot.hidden = s.shot === null;
-  if (s.shot) refs.shot.style.transform = `translate3d(${s.shot.x}px, ${s.shot.y}px, 0)`;
-
+function renderBombs(refs: Refs, s: GameState): void {
   for (let i = 0; i < refs.bombEls.length; i += 1) {
     const bomb = s.bombs[i];
     const el = refs.bombEls[i];
     el.hidden = bomb === undefined;
     if (bomb) el.style.transform = `translate3d(${bomb.x}px, ${bomb.y}px, 0)`;
   }
-
-  renderPanels(refs, s);
 }
 
 function toggle(el: HTMLElement, name: string, on: boolean): void {

@@ -50,7 +50,7 @@ export interface Input {
 }
 
 /** What the game over line reports. */
-export interface Death {
+interface Death {
   rank: number;
   row: number;
 }
@@ -174,18 +174,25 @@ function maybeFire(s: GameState, input: Input): void {
   s.shot = { x: s.playerX + CELL_W / 2 - SHOT_W / 2, y: PLAYER_TOP - SHOT_H };
 }
 
+/** Erodes the first bunker that stops `box` at height `y`. False when none does. */
+function hitBunker(s: GameState, box: Rect, y: number): boolean {
+  return s.bunkers.some(
+    (bunker) =>
+      !isGone(bunker) &&
+      overlaps(box, bunkerRect(bunker)) &&
+      erode(bunker, box.x + box.w / 2, y)
+  );
+}
+
 function moveShot(s: GameState, dt: number): void {
   s.shot = advanceShot(s.shot, dt);
   if (!s.shot) return;
   const box = shotRect(s.shot);
 
   // Bunkers sit below the formation, so the shot meets them first.
-  for (const bunker of s.bunkers) {
-    if (isGone(bunker) || !overlaps(box, bunkerRect(bunker))) continue;
-    if (erode(bunker, box.x + box.w / 2, box.y)) {
-      s.shot = null;
-      return;
-    }
+  if (hitBunker(s, box, box.y)) {
+    s.shot = null;
+    return;
   }
 
   for (const inv of alive(s.formation)) {
@@ -221,22 +228,12 @@ function moveBombs(s: GameState, dt: number): void {
 
   for (const bomb of s.bombs) {
     const box = bombRect(bomb);
-    let stopped = false;
-
-    for (const bunker of s.bunkers) {
-      if (isGone(bunker) || !overlaps(box, bunkerRect(bunker))) continue;
-      if (erode(bunker, box.x + box.w / 2, box.y + box.h)) {
-        stopped = true;
-        break;
-      }
-    }
-
-    if (!stopped && !respawning(s) && overlaps(box, playerRect(s))) {
+    if (hitBunker(s, box, box.y + box.h)) continue;
+    if (!respawning(s) && overlaps(box, playerRect(s))) {
       hitPlayer(s, bomb.rank);
-      stopped = true;
+      continue;
     }
-
-    if (!stopped) survivors.push(bomb);
+    survivors.push(bomb);
   }
 
   s.bombs = survivors;

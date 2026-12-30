@@ -8,7 +8,7 @@
  */
 
 export type Grid = readonly string[];
-export type SpritePair = { readonly a: Grid; readonly b: Grid };
+type SpritePair = { readonly a: Grid; readonly b: Grid };
 
 export { SPRITE_COLS } from './rules';
 

@@ -1,5 +1,5 @@
 import { visit } from 'unist-util-visit';
-import type { Element, ElementContent, Root, RootContent } from 'hast';
+import type { Element, ElementContent, Properties, Root, Text } from 'hast';
 import { codeBlockClasses as c } from './code-block-classes';
 import { COPY_LABEL } from './copy-button';
 
@@ -24,85 +24,84 @@ import { COPY_LABEL } from './copy-button';
 export function rehypeCodeBlock() {
   return (tree: Root) => {
     visit(tree, 'element', (node: Element, index, parent) => {
-      if (!isShikiPre(node) || parent === undefined || index === undefined) return;
-
-      const code = node.children.find(
-        (child): child is Element => child.type === 'element' && child.tagName === 'code'
-      );
-      if (!code) return;
-
-      const lineSpans = code.children.filter(isLineSpan);
-      if (lineSpans.length === 0) return;
-
-      const lang = typeof node.properties?.dataLanguage === 'string' ? node.properties.dataLanguage : '';
-      const rawSource = lineSpans.map(lineText).join('\n');
-
-      code.children = lineSpans.map((line, i): Element => ({
-        type: 'element',
-        tagName: 'div',
-        properties: { className: [...classNameTokens(c.line)] },
-        children: [
-          {
-            type: 'element',
-            tagName: 'span',
-            properties: { className: [...classNameTokens(c.lineNumber)], dataPagefindIgnore: '' },
-            children: [{ type: 'text', value: String(i + 1) }],
-          },
-          {
-            type: 'element',
-            tagName: 'span',
-            properties: {},
-            // An empty line still needs a text node — a non-breaking space —
-            // or the block collapses to zero height and the baseline count
-            // (the test this plugin exists for) goes dishonest.
-            children: line.children.length > 0 ? line.children : [{ type: 'text', value: '\u00A0' }],
-          },
-        ],
-      }));
-
-      node.properties = {
-        ...node.properties,
-        className: [...classesOf(node), ...classNameTokens(c.pre)],
-      };
-      delete node.properties.class;
-
-      const figure: Element = {
-        type: 'element',
-        tagName: 'figure',
-        properties: { className: [...classNameTokens(c.figure)] },
-        children: [
-          {
-            type: 'element',
-            tagName: 'figcaption',
-            properties: { className: [...classNameTokens(c.header)], dataPagefindIgnore: '' },
-            children: [
-              {
-                type: 'element',
-                tagName: 'span',
-                properties: { className: [...classNameTokens(c.label)] },
-                children: [{ type: 'text', value: lang.toUpperCase() }],
-              },
-              {
-                type: 'element',
-                tagName: 'button',
-                properties: {
-                  type: 'button',
-                  className: [...classNameTokens(c.copyButton)],
-                  dataCopy: '',
-                  dataCopySource: '',
-                  dataCode: rawSource,
-                },
-                children: [{ type: 'text', value: COPY_LABEL }],
-              },
-            ],
-          },
-          node,
-        ],
-      };
-
-      (parent as Root).children[index] = figure as RootContent;
+      const figure = codeBlockFigure(node);
+      if (figure && parent && index !== undefined) (parent as Root).children[index] = figure;
     });
   };
+}
+
+/** The CodeBlock figure around a Shiki `pre`, or undefined for any other element. */
+function codeBlockFigure(pre: Element): Element | undefined {
+  const code = shikiCode(pre);
+  if (!code) return undefined;
+  const lines = code.children.filter(isLineSpan);
+  if (lines.length === 0) return undefined;
+
+  const header = headerStrip(languageOf(pre), lines.map(lineText).join('\n'));
+  code.children = lines.map(lineBlock);
+  pre.properties = {
+    ...pre.properties,
+    className: [...classesOf(pre), ...classNameTokens(c.pre)],
+  };
+  delete pre.properties.class;
+
+  return element('figure', { className: classNameTokens(c.figure) }, [header, pre]);
+}
+
+function headerStrip(lang: string, source: string): Element {
+  const label = element('span', { className: classNameTokens(c.label) }, [text(lang.toUpperCase())]);
+  const copyButton = element(
+    'button',
+    {
+      type: 'button',
+      className: classNameTokens(c.copyButton),
+      dataCopy: '',
+      dataCopySource: '',
+      dataCode: source,
+    },
+    [text(COPY_LABEL)]
+  );
+  return element(
+    'figcaption',
+    { className: classNameTokens(c.header), dataPagefindIgnore: '' },
+    [label, copyButton]
+  );
+}
+
+function lineBlock(line: Element, index: number): Element {
+  const lineNumber = element(
+    'span',
+    { className: classNameTokens(c.lineNumber), dataPagefindIgnore: '' },
+    [text(String(index + 1))]
+  );
+  // An empty line still needs a text node, a non-breaking space, or the block
+  // collapses to zero height and the baseline count (the test this plugin
+  // exists for) goes dishonest.
+  const content = line.children.length > 0 ? line.children : [text('\u{A0}')];
+  return element('div', { className: classNameTokens(c.line) }, [
+    lineNumber,
+    element('span', {}, content),
+  ]);
+}
+
+function element(tagName: string, properties: Properties, children: ElementContent[]): Element {
+  return { type: 'element', tagName, properties, children };
+}
+
+function text(value: string): Text {
+  return { type: 'text', value };
+}
+
+function shikiCode(pre: Element): Element | undefined {
+  if (!isShikiPre(pre)) return undefined;
+  return pre.children.find(
+    (child): child is Element => child.type === 'element' && child.tagName === 'code'
+  );
+}
+
+function languageOf(pre: Element): string {
+  const { dataLanguage } = pre.properties;
+  return typeof dataLanguage === 'string' ? dataLanguage : '';
 }
 
 function isShikiPre(node: Element): boolean {
@@ -115,11 +114,9 @@ function isLineSpan(node: ElementContent): node is Element {
 
 /** Reads an element's classes whether Shiki stored them as `class` (string) or hast's own `className` (array). */
 function classesOf(node: Element): string[] {
-  const className = node.properties?.className;
+  const { className, class: shikiClass } = node.properties;
   if (Array.isArray(className)) return className.map(String);
-  const klass = node.properties?.class;
-  if (typeof klass === 'string') return klass.split(/\s+/).filter(Boolean);
-  return [];
+  return typeof shikiClass === 'string' ? classNameTokens(shikiClass) : [];
 }
 
 function classNameTokens(value: string): string[] {

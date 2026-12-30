@@ -1,0 +1,295 @@
+/* The figures of the distributed lock post. */
+
+/* ---- the lock key ------------------------------------------ */
+
+.explain-redis {
+  display: grid;
+  gap: var(--spacing);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-window);
+  color: var(--color-ink);
+}
+
+.explain-redis[data-held='true'] { border-color: var(--color-accent) }
+
+.explain-redis-name {
+  color: var(--color-ink-muted);
+  letter-spacing: var(--tracking-label);
+}
+
+.explain-redis [data-part='holder'] {
+  display: inline-block;
+  color: var(--color-accent-lift);
+}
+
+.explain-ttl {
+  display: grid;
+  grid-template-columns: 1fr 7ch;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.explain-meter {
+  position: relative;
+  height: 11px;
+  overflow: hidden;
+  background: var(--color-surface-chrome);
+}
+
+.explain-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left;
+}
+
+/* One cell is one second. */
+.explain-meter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(100% / var(--cells) - 2px),
+    var(--color-surface-window) calc(100% / var(--cells) - 2px) calc(100% / var(--cells))
+  );
+}
+
+/* ---- worker pool ------------------------------------------- */
+
+.explain-pool {
+  position: relative;
+  height: 276px;
+  container-type: inline-size;
+}
+
+.explain-pool > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 300px;
+}
+
+.explain-pool path,
+.explain-edges path {
+  fill: none;
+  stroke: var(--color-line-strong);
+  vector-effect: non-scaling-stroke;
+}
+
+.explain-worker {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) - 11.5%);
+  width: 23%;
+  height: var(--workers);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-window);
+  color: var(--color-ink);
+}
+
+.explain-worker [data-part] { color: var(--color-ink-muted) }
+
+.explain-worker[data-phase='off'],
+.explain-worker[data-phase='dead'] {
+  border-style: dashed;
+  background: var(--color-surface-code);
+  color: var(--color-ink-muted);
+}
+
+.explain-worker[data-phase='dead'] {
+  background: repeating-linear-gradient(135deg, var(--color-wash-dither-mute) 0 3px, transparent 3px 8px);
+}
+
+.explain-worker[data-phase='dead'],
+.explain-worker[data-phase='dead'] [data-part] { color: var(--color-ink) }
+
+.explain-worker[data-phase='working'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.explain-worker[data-phase='working'],
+.explain-worker[data-phase='working'] [data-part] { color: var(--color-on-accent) }
+
+.explain-pool .explain-redis {
+  position: absolute;
+  top: var(--redis);
+  left: 50%;
+  width: min(100%, 300px);
+  transform: translateX(-50%);
+}
+
+/* The smallest phones: the name of the holder takes a second line. */
+@media (max-width: 379px) {
+  .explain-pool { height: 294px }
+  .explain-worker {
+    left: calc(var(--x) - 12.25%);
+    width: 24.5%;
+    white-space: nowrap;
+  }
+}
+
+.explain-packet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 calc(var(--spacing) * 1.5);
+  border: 1px solid var(--color-accent);
+  background: var(--color-surface-code);
+  color: var(--color-accent-lift);
+  white-space: nowrap;
+}
+
+.explain-packet[data-ok='true'] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.explain-packet[data-ok='false'] {
+  border-color: var(--color-ink-muted);
+  color: var(--color-ink);
+}
+
+/* ---- terminals --------------------------------------------- */
+
+.explain-terminals {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  margin-bottom: calc(var(--spacing) * 3);
+}
+
+@media (min-width: 640px) {
+  .explain-terminals { grid-template-columns: 1fr 1fr }
+}
+
+.explain-terminal {
+  min-width: 0;
+  border: 1px solid var(--color-line-strong);
+}
+
+.explain-terminal-bar {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  padding: var(--spacing) calc(var(--spacing) * 2.5);
+  background: var(--color-surface-chrome);
+}
+
+.explain-terminal-bar [data-part='phase'] { margin-left: auto }
+
+.explain-terminal[data-phase='working'] { border-color: var(--color-accent) }
+
+.explain-terminal[data-phase='working'] .explain-terminal-bar {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.explain-log {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5);
+  overflow: hidden;
+  color: var(--color-ink-body);
+  white-space: pre;
+}
+
+.explain-log [data-key] { color: var(--color-accent-lift) }
+
+/* ---- state chart ------------------------------------------- */
+
+.explain-chart {
+  position: relative;
+  height: 396px;
+  container-type: size;
+}
+
+.explain-edges,
+.explain-edges svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.explain-edges [data-edge='STOP'] { stroke-dasharray: 3 3 }
+
+.explain-edges [data-lit] {
+  stroke: var(--color-accent);
+  stroke-width: 2px;
+}
+
+.explain-head,
+.explain-edge-label {
+  position: absolute;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+}
+
+/* Each arrow glyph ends where its line ends, at the edge of the box. */
+.explain-head { line-height: 1 }
+.explain-head[data-glyph='▼'] { transform: translate(-50%, -90%) }
+.explain-head[data-glyph='▲'] { transform: translate(-50%, -10%) }
+.explain-head[data-glyph='→'] { transform: translate(-100%, -50%) }
+.explain-head[data-glyph='←'] { transform: translate(0, -50%) }
+
+.explain-edge-label[data-side='right'] { transform: translate(7px, -50%) }
+.explain-edge-label[data-side='left'] { transform: translate(calc(-100% - 7px), -50%) }
+.explain-edge-label[data-side='above'] { transform: translate(-50%, calc(-100% - 7px)) }
+.explain-edge-label[data-side='below'] { transform: translate(-50%, 7px) }
+
+.explain-state {
+  position: absolute;
+  width: 40%;
+  height: 14%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-window);
+  color: var(--color-ink);
+  line-height: 1.4;
+  text-align: center;
+}
+
+@media (max-width: 379px) {
+  .explain-state { width: 42% }
+}
+
+.explain-state > span + span { color: var(--color-ink-muted) }
+
+.explain-state[data-active='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.explain-state[data-active='true'],
+.explain-state[data-active='true'] > span + span { color: var(--color-on-accent) }
+
+.explain-token {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  background: var(--color-accent-lift);
+  opacity: 0;
+}
+
+.explain-definition {
+  margin-top: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-left: 2px solid var(--color-accent);
+  background: var(--color-surface-window);
+  overflow: hidden;
+  color: var(--color-ink-body);
+  white-space: pre;
+}
+
+.explain-definition [data-lit] { color: var(--color-accent-lift) }

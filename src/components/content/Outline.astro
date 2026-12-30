@@ -1,4 +1,6 @@
 ---
+import OutlineNav from './OutlineNav.astro';
+
 /**
  * The post's table of contents (§7.13), built from the heading list Astro's
  * markdown pipeline already collects (`render(post)` returns `headings`,
@@ -33,20 +35,7 @@ const entries = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
   entries.length > 0 && variant === 'rail' && (
     <div class="flex flex-col gap-2.5">
       <span class="text-2xs tracking-label text-ink-muted">OUTLINE</span>
-      <nav aria-label="post outline" class="flex flex-col gap-2">
-        {entries.map((h) => (
-          <a
-            href={`#${h.slug}`}
-            data-outline-link
-            class:list={[
-              'text-xs text-ink-secondary aria-[current=location]:text-accent-lift',
-              h.depth === 3 && 'pl-3',
-            ]}
-          >
-            {'#'.repeat(h.depth)} {h.text}
-          </a>
-        ))}
-      </nav>
+      <OutlineNav headings={entries} />
     </div>
   )
 }
@@ -58,20 +47,7 @@ const entries = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
         <span>OUTLINE</span>
         <span aria-hidden="true">▼</span>
       </summary>
-      <nav aria-label="post outline" class="mt-2.5 flex flex-col gap-2">
-        {entries.map((h) => (
-          <a
-            href={`#${h.slug}`}
-            data-outline-link
-            class:list={[
-              'text-xs text-ink-secondary aria-[current=location]:text-accent-lift',
-              h.depth === 3 && 'pl-3',
-            ]}
-          >
-            {'#'.repeat(h.depth)} {h.text}
-          </a>
-        ))}
-      </nav>
+      <OutlineNav headings={entries} class="mt-2.5" />
     </details>
   )
 }

@@ -16,7 +16,7 @@ import {
   formationTopFor,
 } from './rules';
 
-export interface Invader {
+interface Invader {
   /** 0 is the top rank, worth 30. 4 is the bottom, worth 10. */
   rank: number;
   col: number;

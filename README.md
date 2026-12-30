@@ -28,7 +28,7 @@ The full spec is in `docs/design-system.md`; the rules for working on it are in
 │   ├── pages/            # Routes — one file (or folder) per URL
 │   ├── content/posts/    # Blog posts (Markdown)
 │   ├── data/              # books.yaml, projects.yaml, courses.yaml
-│   ├── components/        # chrome/, shell/, content/, listing/, media/, islands/
+│   ├── components/        # chrome/, shell/, content/, listing/, media/, system/, islands/
 │   ├── layouts/           # BaseLayout.astro
 │   ├── lib/               # posts, tags, books, contrast helpers
 │   └── styles/theme.css   # every design token

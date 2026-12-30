@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PromptLine from '../../components/shell/PromptLine.astro';
-import FileRow from '../../components/listing/FileRow.astro';
+import PostFileRow from '../../components/listing/PostFileRow.astro';
 import Tag from '../../components/listing/Tag.astro';
-import { getPosts, postSize } from '../../lib/posts';
+import { getPosts } from '../../lib/posts';
 import { TAG_ORDER, tagCounts, type Tag as TagName } from '../../lib/tags';
 
 export async function getStaticPaths() {
@@ -41,17 +41,7 @@ const counts = tagCounts(allPosts);
 
   <div class="mt-7">
     {
-      posts.map((post) => (
-        <FileRow
-          date={post.data.date}
-          size={postSize(post)}
-          title={post.data.title}
-          description={post.data.description}
-          tags={post.data.tags}
-          href={`/entries/${post.id}/`}
-          lang={post.data.lang}
-        />
-      ))
+      posts.map((post) => <PostFileRow post={post} />)
     }
   </div>
 

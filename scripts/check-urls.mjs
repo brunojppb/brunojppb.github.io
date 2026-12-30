@@ -1,19 +1,11 @@
-import { readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readdirSync, existsSync } from 'node:fs';
 
 /** Every route the build produced, as a URL path. */
 function routes(root) {
-  const out = [];
-  const walk = (dir) => {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      const p = join(dir, e.name);
-      if (e.isDirectory()) walk(p);
-      else if (e.name === 'index.html') out.push('/' + relative(root, dir).replace(/\\/g, '/') + '/');
-      else if (e.name.endsWith('.html')) out.push('/' + relative(root, p).replace(/\\/g, '/'));
-    }
-  };
-  walk(root);
-  return new Set(out.map((u) => u.replace('//', '/')));
+  const pages = readdirSync(root, { recursive: true }).filter((path) => path.endsWith('.html'));
+  return new Set(
+    pages.map((path) => '/' + path.replace(/\\/g, '/').replace(/(^|\/)index\.html$/, '$1'))
+  );
 }
 
 const OLD = process.env.OLD_DIST ?? '/tmp/dist-old';

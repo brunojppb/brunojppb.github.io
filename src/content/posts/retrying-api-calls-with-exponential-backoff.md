@@ -14,9 +14,9 @@ have to call their API endpoints several times a day? Depending on the number of
 times you call this API, some of those calls will inevitably fail.
 
 One solution to mitigate this problem is to implement a `retry` algorithm. Here
-is a sequence diagram showing how this algorithm could look like:
+is a timeline showing how this algorithm could look like:
 
-![Exponential backoff diagram](/assets/images/posts/api-without-exponential-backoff-diagram.svg)
+<figure data-explainer="retry:immediate"></figure>
 
 Notice that once our API call fails, our app immediately tries to call it again.
 That could be extremely fast and there is nothing wrong with that, but that
@@ -46,7 +46,7 @@ waiting time for the next attempt? Bingo, This is what
 
 Here is how the diagram would look like when we implement Exponential Backoff:
 
-![Exponential backoff diagram](/assets/images/posts/api-with-exponential-backoff-diagram.svg)
+<figure data-explainer="retry:backoff"></figure>
 
 ## How can we do that in Javascript?
 

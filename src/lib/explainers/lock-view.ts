@@ -1,8 +1,9 @@
 import { part } from './dom';
 import type { LockKey, Sim, Worker } from './lock-sim';
-import { Runner } from './runner';
+import { createPlayer } from './player';
+import type { Runner } from './runner';
 import { clockText, workerText } from './scenes';
-import { isCancelled, Stage } from './stage';
+import { isCancelled, type Stage } from './stage';
 
 /** Real milliseconds for one simulated second. */
 export const SECOND_MS = 700;
@@ -21,12 +22,9 @@ export class LockView {
     this.root = root;
     this.#name = name;
     this.#shownHolder = part(root, 'holder').textContent ?? '';
-    this.stage = new Stage(root);
-    const play = root.querySelector<HTMLElement>('[data-do="play"]')!;
-    this.runner = new Runner(this.stage, step, (mode) => {
-      play.textContent = mode === 'running' ? 'PAUSE' : 'PLAY';
-      root.dataset.mode = mode;
-    });
+    const { stage, runner } = createPlayer(root, step);
+    this.stage = stage;
+    this.runner = runner;
   }
 
   togglePlay(): void {

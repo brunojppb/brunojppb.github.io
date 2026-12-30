@@ -1,6 +1,7 @@
 import { mountLockMachine } from './lock-machine-view';
 import { mountLockPool } from './lock-pool';
 import { mountLockTerminals } from './lock-terminals';
+import { mountRetryTimeline } from './retry-timeline';
 
 const MOUNTS: Record<string, (root: HTMLElement) => void> = {
   'lock-terminals': mountLockTerminals,
@@ -8,6 +9,8 @@ const MOUNTS: Record<string, (root: HTMLElement) => void> = {
   'lock-pool:shutdown': (root) => mountLockPool(root, 'shutdown'),
   'lock-pool:crash': (root) => mountLockPool(root, 'crash'),
   'lock-machine': mountLockMachine,
+  'retry:immediate': (root) => mountRetryTimeline(root, 'immediate'),
+  'retry:backoff': (root) => mountRetryTimeline(root, 'backoff'),
 };
 
 /** Makes every explainer on the page interactive. */

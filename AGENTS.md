@@ -47,15 +47,15 @@ pnpm dev
 
 ## Checks
 
-CI runs the first three on every pull request.
+CI runs all but the last on every pull request.
 
 ```bash
 pnpm check                                   # types, in .astro files too
+pnpm check:fallow                            # code structure, the whole repository
+fallow audit --base origin/master            # code structure, what your change adds
 pnpm test                                    # unit tests
 pnpm test:e2e                                # builds, then serves on port 4321
 pnpm build && pnpm exec serve dist -p 4321   # verify against the build, not the dev server
-fallow audit --base origin/master            # code structure, only what your change adds
-pnpm check:fallow                            # code structure, the whole repository
 ```
 
 `pnpm test:e2e` always uses port 4321, so only one worktree can run it at a time. If the port is

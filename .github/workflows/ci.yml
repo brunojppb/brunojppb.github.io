@@ -9,6 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The Fallow audit compares with the base branch.
+          fetch-depth: 0
 
       # Node and pnpm come from mise.toml, so CI runs the versions the repo declares.
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
@@ -25,6 +28,9 @@ jobs:
       - run: node --version && pnpm --version
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm check:fallow
+      # Only the audit reports a new suppression comment.
+      - run: fallow audit --base "origin/$GITHUB_BASE_REF"
       - run: pnpm test
       # WebKit is for the `safari` project alone. playwright.config.ts names its specs.
       - run: pnpm exec playwright install --with-deps chromium webkit

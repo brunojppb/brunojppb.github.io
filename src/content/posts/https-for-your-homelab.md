@@ -154,8 +154,9 @@ bindings: they’re bound only to the LAN IP, leaving loopback to
 maps to AdGuard’s admin UI (which internally listens on port 80).
 
 Deploy. Then visit `http://10.0.0.53:3000` and walk through the setup
-wizard. Create admin credentials, pick the LAN IP for both the admin UI and
-DNS listeners, and you’re done.
+wizard. Create admin credentials, keep **All interfaces** for both the admin UI
+(port 80) and the DNS server (port 53), and you’re done. The container can’t see
+the LAN IP. The port bindings above already limit DNS to it.
 
 After setup, the admin UI lives at `http://10.0.0.53:8081` (the `:3000`
 port is just for the wizard).
@@ -211,9 +212,10 @@ touch ~/docker/traefik/letsencrypt/acme.json
 chmod 600 ~/docker/traefik/letsencrypt/acme.json
 ```
 
-The `600` permissions on `acme.json` are not optional. Traefik refuses to
-start without them. That file is where your certificate private key ends
-up, and it’s good that Traefik is strict about it.
+The `600` permissions on `acme.json` are not optional. Without them, Traefik
+still starts, but it skips the certificate resolver and you get no certificate.
+That file is where your certificate private key ends up, and it’s good that
+Traefik is strict about it.
 
 Traefik has two config layers: **static** (loaded at startup) and
 **dynamic** (reloaded on changes). Create the static config at
@@ -258,9 +260,9 @@ log:
   level: INFO
 ```
 
-Replace the email with yours. This is used by Let’s Encrypt to send
-expiration warnings (Traefik handles renewal automatically, but the email
-is still worth setting correctly).
+Replace the email with yours. It’s the contact for your Let’s Encrypt account.
+Let’s Encrypt no longer sends expiration warnings, but Traefik handles renewal
+automatically.
 
 A quick tour of what this does:
 
@@ -313,7 +315,7 @@ Now the stack. In Portainer, create a stack called `traefik`:
 ```yaml
 services:
   traefik:
-    image: traefik:v3.2
+    image: traefik:v3.6
     container_name: traefik
     restart: unless-stopped
     security_opt:
@@ -338,9 +340,10 @@ networks:
 ```
 
 In the stack’s **Environment variables** section, add
-`CF_DNS_API_TOKEN` with the token you created earlier. The Docker socket
-is mounted read-only because Traefik only needs to watch for new
-containers, not control them.
+`CF_DNS_API_TOKEN` with the token you created earlier. Traefik watches
+the Docker socket for new containers. Be careful with it: the `:ro` flag only
+protects the socket file. Anything that can use the socket can still control
+Docker.
 
 Deploy the stack. Watch the logs. Within a minute or so you should see
 cert issuance messages ending in something like `Server responded with a certificate`. Verify:
@@ -500,8 +503,8 @@ Verify the device is now using AdGuard:
 # macOS
 scutil --dns | grep nameserver | head -3
 
-# Linux
-cat /etc/resolv.conf
+# Linux (with systemd-resolved)
+resolvectl status
 ```
 
 Open `https://i.yourdomain.com` in a browser. It should just work. No

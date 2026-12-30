@@ -11,10 +11,11 @@ import {
   type Strategy,
 } from './retry-sim';
 import { button, shell, slider } from './shell';
+import { legend, timeline } from './timeline-markup';
 
 const SECONDS = (COLUMNS * COLUMN_MS) / 1000;
 
-const LEGEND = [
+const LEGEND: [string, string][] = [
   ['fail', 'FAILED'],
   ['wait', 'WAITING'],
   ['ok', 'ANSWERED'],
@@ -35,19 +36,14 @@ const TEXT: Record<Strategy, { title: string; caption: string }> = {
   },
 };
 
-const lane = (name: string, cells: string[]): string =>
-  `<div class="explain-lane"><span>${name}</span><span class="explain-cells">${cells.map((c) => `<i data-cell="${c}"></i>`).join('')}</span></div>`;
-
 /** The first frame shows the whole outage, so the figure explains itself before a press. */
 export function retryTimeline(strategy: Strategy): string {
   const outage = simulate(strategy);
   const { calls, failed, answered } = totals(outage, COLUMNS);
   const lanes = [
-    ...outage.apps.map((app, i) => lane(`app ${i + 1}`, app.cells)),
-    lane('API', outage.api),
-  ].join('');
-  const axis = Array.from({ length: SECONDS + 1 }, (_, s) => `<span style="left:${(s / SECONDS) * 100}%">${s}s</span>`).join('');
-  const legend = LEGEND.map(([cell, text]) => `<span><i data-cell="${cell}"></i>${text}</span>`).join('');
+    ...outage.apps.map((app, i) => ({ name: `app ${i + 1}`, cells: app.cells })),
+    { name: 'API', cells: outage.api },
+  ];
   const quiet = slider({
     action: 'quiet',
     label: 'QUIET NEEDED',
@@ -63,8 +59,8 @@ export function retryTimeline(strategy: Strategy): string {
     ...TEXT[strategy],
     clock: `${SECONDS}.0s`,
     label: 'Timeline of four apps and one API',
-    stage: `<div aria-hidden="true" class="explain-timeline" style="--lane:${LANE_PX}px;--columns:${COLUMNS}">${lanes}<div class="explain-track" data-part="track"><span class="explain-playhead" data-part="playhead"></span></div><div class="explain-axis">${axis}</div></div>
-<div aria-hidden="true" class="explain-legend">${legend}</div>
+    stage: `${timeline({ lanes, laneHeight: LANE_PX, seconds: SECONDS, every: 1 })}
+${legend(LEGEND)}
 <div class="explain-stats"><span>CALLS <span data-part="calls">${calls}</span></span><span>FAILED <span data-part="failed">${failed}</span></span><span>ANSWERED <span data-part="answered">${answered}</span></span></div>`,
     status: statusAt(outage, COLUMNS),
     controls:

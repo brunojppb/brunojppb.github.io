@@ -67,8 +67,9 @@ So the plan is:
   home. That server answers with your home server’s LAN IP for your own
   subdomains, and forwards everything else to a real upstream resolver.
   The request goes straight to your reverse proxy on the LAN.
-- **In both cases**, the URL is the same, and the certificate is the same
-  (a wildcard cert that covers all your subdomains).
+- **In both cases**, the URL is the same, and the certificate is valid. At
+  home, your browser gets your own wildcard cert, which covers all your
+  subdomains. From outside, it gets the one from Cloudflare.
 
 <figure data-explainer="split-dns"></figure>
 

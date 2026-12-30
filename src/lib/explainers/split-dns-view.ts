@@ -1,16 +1,12 @@
 import { onAction, part, say } from './dom';
+import { at } from './geometry';
+import { carry, READ_MS } from './packet';
 import { createPlayer, replayActions } from './player';
 import { EASE, isCancelled } from './stage';
-import { at, detailOf, isUsed, linkPaths, pointOf, route, type Point } from './split-dns-scene';
-import { answerFor, FIRST_SETTING, resultText, totals, visit, type Message, type NodeId, type Setting } from './split-dns-sim';
+import { detailOf, isUsed, linkPaths, pointOf, route } from './split-dns-scene';
+import { answerFor, FIRST_SETTING, resultText, totals, visit, type NodeId, type Setting } from './split-dns-sim';
 
 const WALK_MS = 500;
-/** Time to read each message after it arrives. */
-const READ_MS = 450;
-/** Width in pixels that stands for the map when a trip gets its duration. */
-const NOMINAL_WIDTH = 340;
-
-const distance = (a: Point, b: Point): number => (Math.abs(a.x - b.x) / 100) * NOMINAL_WIDTH + Math.abs(a.y - b.y);
 
 export function mountSplitDns(root: HTMLElement): void {
   let setting: Setting = FIRST_SETTING;
@@ -31,7 +27,7 @@ export function mountSplitDns(root: HTMLElement): void {
     const message = messages[shown];
     say(root, message.status);
     activate(message.from);
-    await carry(message);
+    await carry(stage, packets, message.label, route(message, setting));
     shown++;
     render();
     activate(message.to);
@@ -39,28 +35,6 @@ export function mountSplitDns(root: HTMLElement): void {
     if (atEnd()) say(root, resultText(setting, messages));
     await stage.wait(READ_MS);
   });
-
-  /** Moves one message along its line. */
-  async function carry(message: Message): Promise<void> {
-    const points = route(message, setting);
-    const legs = points.slice(1).map((p, i) => distance(points[i], p));
-    const length = legs.reduce((sum, leg) => sum + leg, 0);
-    const packet = document.createElement('span');
-    packet.className = 'explain-packet';
-    packet.textContent = message.label;
-    // Without motion, the message waits on its line, where no box covers it.
-    const [a, b, c] = points;
-    packet.style.transform = at(stage.reduced ? (c ? b : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }) : points.at(-1)!);
-    packets.append(packet);
-    try {
-      if (stage.reduced) await stage.wait(READ_MS);
-      let done = 0;
-      const frames = points.map((p, i) => ({ transform: at(p), offset: i ? (done += legs[i - 1]) / length : 0 }));
-      await stage.play(packet, frames, { duration: Math.min(900, 400 + length), easing: EASE });
-    } finally {
-      packet.remove();
-    }
-  }
 
   function activate(id: NodeId): void {
     for (const node of nodes) node.el.dataset.active = String(node.id === id);

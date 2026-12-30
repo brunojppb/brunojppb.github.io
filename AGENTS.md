@@ -29,6 +29,7 @@ A merge to `master` deploys to production.
 |---|---|
 | `docs/design-system.md` | before you change anything a reader sees. The values are in `src/styles/theme.css` |
 | `docs/verification.md` | before you call a page done |
+| `.claude/skills/build-explainer/SKILL.md` | before you add an animation or an interactive figure to a post, or replace a GIF or a diagram |
 | `README.md` | to add a post, a book or a project, or to change a tool version or the deployment |
 
 ## Setup
@@ -61,6 +62,24 @@ taken, another agent is probably testing. Wait for it, and never stop a server y
 Verify visually at all four test viewports (390, 768, 1024, 1440) with Playwright before calling
 any page done. The `verify-blog` skill starts the built site and drives it. The
 `verify-search-grouping` skill checks `src/lib/search.ts`.
+
+## Pull requests that change the UI
+
+Every pull request that changes what a reader sees has screenshots **and** a video in its
+description. This applies to every feature, however small. Take them from the built site, at 390 at
+least, and at 1440 when the wide layout differs. For an interactive figure, use the recorder in the
+`build-explainer` skill.
+
+`gh` uploads images and videos itself (2.102 or later). Name each file in the body, on its own line,
+then attach it. `gh` replaces each name with the uploaded URL:
+
+```bash
+# body.md holds: ![The crash figure](./crash.png) and ![](./crash.mp4)
+gh pr edit <number> --body-file body.md --attach ./crash.png --attach ./crash.mp4
+gh pr view <number> --json body -q .body   # one user-attachments URL per file
+```
+
+Use MP4 with H.264, so it plays on a phone. Never commit the recordings.
 
 ## Standing rules
 
@@ -109,8 +128,15 @@ a reason.
 
 **Body copy is 16.5px at every width.** The frame shrinks on mobile; the text does not.
 
-**Motion is two ambient animations**, the scanline overlay and the caret, and both stop under
+**Ambient motion is two animations**, the scanline overlay and the caret, and both stop under
 `prefers-reduced-motion: reduce`. No page transitions, no scroll animation, no hover transitions.
+
+**Explainers move only when the reader presses something.** They are the interactive figures inside
+posts. They use plain TypeScript and the Web Animations API: no library, no
+`requestAnimationFrame`, no React island. Only `transform` and `opacity` animate, controls sit below
+the visual, and nothing moves a control. The `build-explainer` skill has the full rules.
+
+**A figure replaces a diagram or a GIF in place.** Keep the text of the post as it is.
 
 **Dark only.** There is no theme toggle. The old site had one; this one does not.
 

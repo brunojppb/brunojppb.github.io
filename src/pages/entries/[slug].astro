@@ -145,3 +145,11 @@ const rawUrl = `https://github.com/brunojppb/brunojppb.github.io/blob/master/src
     </aside>
   </div>
 </BaseLayout>
+
+<script>
+  // Most posts have no explainer, so the code loads only where one exists.
+  if (document.querySelector('[data-explainer]')) {
+    const { mountExplainers } = await import('../../lib/explainers/mount');
+    mountExplainers();
+  }
+</script>

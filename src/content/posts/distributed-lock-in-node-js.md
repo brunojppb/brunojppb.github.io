@@ -36,10 +36,7 @@ distributed lock algorithm is handy.
 Here is our demo running where we simulate two servers competing to acquire the
 lock and how the lock handover works when a server goes down:
 
-<img src="/assets/images/posts/lock_animated_demo.gif" 
-     loading="lazy" 
-     alt="two terminal windows showing two instances of our app running and acquiring the lock"
-/>
+<figure data-explainer="lock-terminals"></figure>
 
 > If you are a savvy Node.js engineer and just want to see the code,
 > [here is the Github repo ready for you.](https://github.com/brunojppb/node-distributed-lock)
@@ -95,13 +92,13 @@ servers will concurrently try to acquire the lock by setting a key-value pair in
 Redis. The first server that manages to do it, "wins" and will hold the lock.
 With the lock at hand, this server should be able to start processing jobs.
 
-![Lock with Redis - lock acquired by server](/assets/images/posts/lock_1.jpg)
+<figure data-explainer="lock-pool:acquire"></figure>
 
 Then, in case this server needs to be shutdown (e.g. during a deployment), the
 lock should be released, giving the chance to one of the other servers to
 acquire it and continue to process the background jobs.
 
-![Lock with Redis - Server shutdown](/assets/images/posts/lock_2.jpg)
+<figure data-explainer="lock-pool:shutdown"></figure>
 
 ## Fail-safe with expiring keys
 
@@ -118,7 +115,7 @@ it up automatically after the given time passes.
 We will be seeing how to set a key with an expiry time very soon, but here is
 how it will look like at a high-level:
 
-![Lock auto-release with Redis expiry](/assets/images/posts/lock_3.jpg)
+<figure data-explainer="lock-pool:crash"></figure>
 
 ### Renewing the lock from time to time
 
@@ -228,7 +225,7 @@ The folks from [Stately](https://stately.ai/), the maintainers of xstate, even
 provide a Web UI for modeling and visualizing our state machine. Here is how it
 looks like:
 
-![State machine chart for our distributed lock](/assets/images/posts/lock_worker.jpg)
+<figure data-explainer="lock-machine"></figure>
 
 You can also play with
 [this interactive demo here](https://stately.ai/viz/7ad688b3-4910-41d1-9fe7-70b2a426d5c4).

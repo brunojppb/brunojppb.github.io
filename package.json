@@ -6,7 +6,7 @@
   "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist --force-language en",
+    "build": "astro build --force && pagefind --site dist --force-language en",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",

@@ -162,6 +162,10 @@ Two ambient animations, both decoration, both defined in `tokens.css`:
 
 A third, `console-sweep`, is used once: the dither bar on the 404.
 
+Explainers, the interactive figures inside posts, are the one place where things move for a reason.
+They move only after the reader presses a control. The `build-explainer` skill holds their rules, and
+`src/styles/explainers.css` their styles.
+
 Everything else is instant. No page transitions, no fades, no scroll animation, no hover
 transitions longer than 0ms — hovers change colour immediately.
 

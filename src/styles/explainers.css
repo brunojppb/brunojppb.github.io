@@ -88,8 +88,11 @@
 /* START and STOP trade places. The button keeps its width. */
 .explain-button[data-do^='toggle'] { min-width: 124px }
 
+.explain-button[data-do='backoff'] { min-width: 160px }
+
 @media (max-width: 639px) {
   .explain-button { flex: 1 1 0 }
+  .explain-button[data-do='backoff'] { flex-basis: 100% }
   .explain-button[data-kind='signal'] { flex: 1 0 auto }
   .explain-button[data-kind='main']:not([data-do^='toggle']) { flex-basis: 100% }
 }
@@ -448,3 +451,107 @@
 }
 
 .explain-definition [data-lit] { color: var(--color-accent-lift) }
+
+/* ---- retry timeline ---------------------------------------- */
+
+.explain-timeline {
+  --name: 6ch;
+  position: relative;
+  padding-bottom: 20px;
+}
+
+.explain-lane {
+  display: grid;
+  grid-template-columns: var(--name) 1fr;
+  align-items: center;
+  height: var(--lane);
+}
+
+.explain-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+}
+
+.explain [data-cell] {
+  display: block;
+  height: 14px;
+  margin-right: 1px;
+}
+
+/* Shape names the result, so color is not the only sign: hollow, line, solid. */
+.explain [data-cell='fail'] { border: 1px solid var(--color-ink-secondary) }
+
+.explain [data-cell='wait'],
+.explain [data-cell='quiet'] {
+  background: linear-gradient(var(--color-surface-inert), var(--color-surface-inert)) center / 100% 2px no-repeat;
+}
+
+.explain [data-cell='ok'],
+.explain [data-cell='up'] { background: var(--color-accent) }
+
+.explain [data-cell='hit'] {
+  background: repeating-linear-gradient(135deg, var(--color-ink-muted) 0 2px, transparent 2px 4px);
+}
+
+/* Covers the cells, and is the container for `cqw`. */
+.explain-track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 20px;
+  left: var(--name);
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.explain-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--color-line-accent);
+}
+
+/* Until the script runs, nothing plays. */
+.explain:not([data-mode]) .explain-playhead { display: none }
+
+.explain-drop {
+  position: absolute;
+  top: calc((var(--lane) - 6px) / 2);
+  left: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--color-accent-lift);
+}
+
+.explain-axis {
+  position: relative;
+  height: 20px;
+  margin-left: var(--name);
+  margin-bottom: -20px;
+  color: var(--color-ink-muted);
+}
+
+.explain-axis span {
+  position: absolute;
+  bottom: 0;
+}
+
+.explain-axis span:last-child { transform: translateX(-100%) }
+
+.explain-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing) calc(var(--spacing) * 4);
+  padding-top: calc(var(--spacing) * 3);
+  color: var(--color-ink-muted);
+}
+
+.explain-legend span {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.explain-legend [data-cell] { width: 14px }

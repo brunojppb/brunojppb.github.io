@@ -14,26 +14,8 @@ import {
   workerX,
   type PoolScene,
 } from './scenes';
-
-const button = (action: string, label: string, kind: 'main' | 'plain' = 'plain'): string =>
-  `<button type="button" class="explain-button" data-kind="${kind}" data-do="${action}">${label}</button>`;
-
-interface Shell {
-  title: string;
-  clock: string;
-  label: string;
-  stage: string;
-  status: string;
-  controls: string;
-  caption: string;
-}
-
-const shell = (s: Shell): string => `
-<div class="explain-bar"><span>${s.title}</span><span data-part="clock">${s.clock}</span></div>
-<div class="explain-stage" role="group" aria-label="${s.label}">${s.stage}</div>
-<p class="explain-status" role="status" aria-live="polite" data-part="status">${s.status}</p>
-<div class="explain-controls">${s.controls}</div>
-<figcaption>${s.caption}</figcaption>`;
+import { retryTimeline } from './retry-markup';
+import { button, shell, type Shell } from './shell';
 
 const TIME_CONTROLS = button('play', 'PLAY') + button('step', '+1S') + button('reset', 'RESET');
 
@@ -171,6 +153,8 @@ const EXPLAINERS: Record<string, () => string> = {
   'lock-pool:shutdown': () => pool('shutdown'),
   'lock-pool:crash': () => pool('crash'),
   'lock-machine': machine,
+  'retry:immediate': () => retryTimeline('immediate'),
+  'retry:backoff': () => retryTimeline('backoff'),
 };
 
 /** The first frame of an explainer, as HTML. Throws on a name nobody registered. */

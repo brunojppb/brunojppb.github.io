@@ -231,3 +231,32 @@ test('the machine follows its signals and ignores the ones a state does not list
   for (const signal of ['STOP', 'onDone', 'onDone']) await press(figure, signal);
   await expect(active).toHaveAttribute('data-state', 'idle');
 });
+
+const RETRY_POST = 'retrying-api-calls-with-exponential-backoff';
+
+test('an outage without backoff fails every call, and with backoff it ends', async ({ page }) => {
+  const figure = await open(page, RETRY_POST, 'retry:backoff');
+  await press(figure, 'BREAK THE API');
+  await expect(part(figure, 'status')).toContainText('App 1 waits 400ms');
+  await expect(part(figure, 'answered')).toHaveText('4', { timeout: 10_000 });
+  await press(figure, 'TURN BACKOFF OFF');
+  await expect(part(figure, 'answered')).toHaveText('0');
+  await expect(part(figure, 'status')).toHaveText('All 158 calls failed. The API never had 300ms without a call.');
+});
+
+test('a longer outage uses up the retries', async ({ page }) => {
+  const figure = await open(page, RETRY_POST, 'retry:backoff');
+  await figure.getByRole('slider', { name: 'QUIET NEEDED', exact: true }).fill('2000');
+  await expect(part(figure, 'status')).toHaveText('Every app gave up after 5 tries. The API needs 2000ms without a call.');
+});
+
+test('the timeline steps, plays to its end, and starts again', async ({ page }) => {
+  const figure = await open(page, RETRY_POST, 'retry:immediate');
+  for (let i = 0; i < 3; i++) await press(figure, '+100MS');
+  await expect(part(figure, 'clock')).toHaveText('0.3s');
+  await press(figure, 'PLAY');
+  await expect(part(figure, 'clock')).toHaveText('4.0s', { timeout: 15_000 });
+  await expect(figure.locator('.explain-drop')).toHaveCount(0);
+  await press(figure, '+100MS');
+  await expect(part(figure, 'clock')).toHaveText('0.1s');
+});

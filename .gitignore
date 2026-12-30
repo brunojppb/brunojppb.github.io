@@ -8,6 +8,9 @@ playwright-report/
 playwright/.cache/
 .playwright-mcp/
 
+# Default location for Claude Code worktrees
+.claude/worktrees/
+
 # IDE
 .vscode
 

@@ -222,8 +222,8 @@ state machine library that helps us to model how our state looks like and the
 transition between them, including failure modes.
 
 The folks from [Stately](https://stately.ai/), the maintainers of xstate, even
-provide a Web UI for modeling and visualizing our state machine. Here is how it
-looks like:
+provide a Web UI for modeling and visualizing our state machine. Here is how our
+state machine looks like:
 
 <figure data-explainer="lock-machine"></figure>
 
@@ -329,148 +329,7 @@ distributed locks across our application by just creating different instances of
 it and passing the service callbacks that do the actual business logic.
 
 Now let's have a look at
-[our state machine](https://github.com/brunojppb/node-distributed-lock/blob/e2ef7d65847fe7ed165dffd4669a9f58415da1f6/app/worker/machine.ts#L51-L188):
-
-```javascript
-export function createLockMachine({
-  workerId,
-  acquireLock,
-  renewLock,
-  releaseLock,
-  startWork,
-  stopWork,
-}: CreateMachineArgs) {
-  return createMachine(
-    {
-      predictableActionArguments: true,
-      id: "lock-worker",
-      context: {
-        workerId,
-      },
-      schema: {
-        services: {} as Services,
-        events: {} as Event,
-      },
-      initial: "idle",
-      on: {
-        STOP: "cleanup",
-      },
-      states: {
-        idle: {
-          on: {
-            TRY_ACQUIRE_LOCK: "acquiring_lock",
-          },
-        },
-
-        cleanup: {
-          invoke: {
-            src: "stopWork",
-            onDone: {
-              target: "releasing_lock",
-            },
-            onError: {
-              target: "releasing_lock",
-            },
-          },
-        },
-
-        acquiring_lock: {
-          invoke: {
-            src: "acquireLock",
-            onDone: {
-              target: "working",
-            },
-            onError: {
-              target: "waiting_to_acquire_lock",
-            },
-          },
-        },
-
-        working: {
-          invoke: {
-            src: "startWork",
-          },
-          after: {
-            "5000": {
-              target: "renew_lock",
-            },
-          },
-        },
-
-        renew_lock: {
-          invoke: {
-            src: "renewLock",
-            onDone: {
-              target: "working",
-            },
-            onError: {
-              target: "pause_work",
-            },
-          },
-        },
-
-        pause_work: {
-          invoke: {
-            src: "stopWork",
-            onDone: {
-              target: "waiting_to_acquire_lock",
-            },
-            onError: {
-              target: "waiting_to_acquire_lock",
-            },
-          },
-        },
-
-        releasing_lock: {
-          invoke: {
-            src: "releaseLock",
-            onDone: {
-              target: "idle",
-            },
-            onError: {
-              target: "idle",
-            },
-          },
-        },
-
-        waiting_to_acquire_lock: {
-          after: {
-            "5000": {
-              target: "acquiring_lock",
-            },
-          },
-        },
-      },
-    },
-    {
-      services: {
-        acquireLock: (context, _event) => {
-          console.log("Trying to acquire lock", { workerId: context.workerId });
-          return acquireLock();
-        },
-        renewLock: (context, _event) => {
-          console.log("Renewing lock", { workerId: context.workerId });
-          return renewLock();
-        },
-        releaseLock: (context, _event) => {
-          console.log("Releasing lock", { workerId: context.workerId });
-          return releaseLock();
-        },
-        startWork: (context, _event) => {
-          console.log("Lock acquired. Starting work", {
-            workerId: context.workerId,
-          });
-          return startWork();
-        },
-        stopWork: (context, _event) => {
-          console.log("Stop work", { workerId: context.workerId });
-          return stopWork();
-        },
-      },
-    }
-  );
-}
-```
+[our state machine](https://github.com/brunojppb/node-distributed-lock/blob/e2ef7d65847fe7ed165dffd4669a9f58415da1f6/app/worker/machine.ts#L51-L188).
 
 Ok, don't be overwhelmed. This is how xstate lets us declare our state machine.
 It's mostly a JavaScript object with a specific structure.

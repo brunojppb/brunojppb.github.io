@@ -2,9 +2,9 @@
 // sweep and caret.spec.ts's single-caret sweep so a route added to one
 // cannot silently drop out of the other's coverage.
 export const ROUTES = [
-  '/entries/distributed-lock-in-node-js/', // 25k, the longest
-  '/entries/modern-webapps-with-elixir-phoenix-typescript-react/', // 23k
-  '/entries/https-for-your-homelab/', // 20k
+  '/entries/distributed-lock-in-node-js/', // interactive figures
+  '/entries/modern-webapps-with-elixir-phoenix-typescript-react/', // the longest
+  '/entries/https-for-your-homelab/',
   '/',
   '/posts/',
   '/tags/leadership/',

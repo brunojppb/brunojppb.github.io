@@ -27,6 +27,11 @@ export class Stage {
     });
   }
 
+  /** True when the reader asked for less motion. */
+  get reduced(): boolean {
+    return this.#reduced.matches;
+  }
+
   /** Moves an element. Under reduced motion it resolves at once and nothing moves. */
   async play(el: Element, keyframes: Keyframe[], options: KeyframeAnimationOptions): Promise<void> {
     if (this.#reduced.matches) return;
@@ -55,7 +60,8 @@ export class Stage {
 
   /** Drops everything in flight. Pending `play` and `wait` calls reject. */
   cancel(): void {
-    for (const animation of [...this.#live]) animation.cancel();
+    for (const animation of this.#live) animation.cancel();
+    this.#live.clear();
     this.#paused = false;
   }
 

@@ -1,4 +1,4 @@
-import { createSim, DEFAULT_TTL, type Sim, type Worker } from './lock-sim';
+import { createSim, DEFAULT_TTL, RENEW_SECONDS, type Sim, type Worker } from './lock-sim';
 
 export type PoolScene = 'acquire' | 'shutdown' | 'crash';
 
@@ -7,11 +7,20 @@ type Start = Pick<Worker, 'id' | 'phase' | 'due'>;
 /** Keeps the height of a line that has no text. */
 export const BLANK = String.fromCharCode(160);
 
+/** The name of the key in the demo repository. */
+export const LOCK_KEY = 'lock.resource-worker';
+
+/** Centre of a worker box, in percent of the pool width. */
+export const workerX = (id: number): number => 12.5 + 25 * (id - 1);
+
+/** Heights in the pool, in pixels: the bottom of the workers, the shared wire, the top of Redis. */
+export const POOL_Y = { workers: 84, bend: 136, redis: 188 };
+
 const POOLS: Record<PoolScene, Start[]> = {
   acquire: [1, 2, 3, 4].map((id) => ({ id, phase: 'off', due: 0 })),
   shutdown: [
     { id: 1, phase: 'waiting', due: 4 },
-    { id: 2, phase: 'working', due: 5 },
+    { id: 2, phase: 'working', due: RENEW_SECONDS },
     { id: 3, phase: 'waiting', due: 3 },
     { id: 4, phase: 'waiting', due: 2 },
   ],
@@ -19,7 +28,7 @@ const POOLS: Record<PoolScene, Start[]> = {
     { id: 1, phase: 'waiting', due: 2 },
     { id: 2, phase: 'waiting', due: 3 },
     { id: 3, phase: 'waiting', due: 4 },
-    { id: 4, phase: 'working', due: 5 },
+    { id: 4, phase: 'working', due: RENEW_SECONDS },
   ],
 };
 
@@ -29,7 +38,7 @@ export function poolSim(scene: PoolScene, ttl = DEFAULT_TTL): Sim {
 
 export function serverSim(): Sim {
   return createSim([
-    { id: 1, phase: 'working', due: 5 },
+    { id: 1, phase: 'working', due: RENEW_SECONDS },
     { id: 2, phase: 'off', due: 0 },
   ]);
 }

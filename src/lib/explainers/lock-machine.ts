@@ -15,7 +15,7 @@ export type State =
   | 'cleanup'
   | 'releasing_lock';
 
-/** The machine from the post. A unit test compares it with the code block printed there. */
+/** The machine that the post links to. A unit test compares it with that file. */
 export const LOCK_MACHINE: Record<State, StateDefinition> = {
   idle: { to: { TRY_ACQUIRE_LOCK: 'acquiring_lock' } },
   acquiring_lock: { invoke: 'acquireLock', to: { onDone: 'working', onError: 'waiting_to_acquire_lock' } },

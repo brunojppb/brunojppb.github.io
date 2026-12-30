@@ -9,7 +9,7 @@ An explainer is a figure inside a post that the reader operates. It shows how a 
 the CONSOLE style of the site, with no library.
 
 Read [references/rules.md](references/rules.md) before you design one. It holds the rules with
-their sources. The first five explainers are in `src/content/posts/distributed-lock-in-node-js.md`.
+their sources. For a finished example, see `src/content/posts/distributed-lock-in-node-js.md`.
 
 ## 1. Decide if the post needs one
 
@@ -28,11 +28,11 @@ Write these four lines first. If you cannot, do not build it.
 Write the system as pure functions in `src/lib/explainers/<name>-sim.ts`: state in, state and
 events out. No DOM, no clock, no random number inside. Pass a random order in as input.
 
-- Take every constant and rule from the code the post shows. If the post prints the source of
-  truth, test the model against that block. See `tests/unit/explainer-lock-machine.test.ts`.
-- Test the claim that the figure makes, for every input in its range. See
+- Take every constant and rule from the code the post shows. If the source of truth is in another
+  repository, link it with a permalink and keep a copy of that commit in `tests/unit/fixtures/`. See `tests/unit/explainer-lock-machine.test.ts`.
+- Test the claim that the figure makes, for every input in its range, and at each limit. See
   `tests/unit/explainer-lock-sim.test.ts`.
-- Labels must be true in every state. A worker that lost its key is `WORKING`, it does not
+- Labels and messages must be true in every state. Keep them in a pure module, and test them. A worker that lost its key is `WORKING`, it does not
   "have the lock".
 
 ## 3. Build the figure
@@ -49,7 +49,9 @@ Use the shared parts:
 - `shell()` gives the fixed order: title bar, stage, status line, controls, caption.
 - `Stage` owns all motion. `play()` moves an element and `wait()` replaces `setTimeout`. Both stop
   on pause, on reset and off screen. Under reduced motion `play()` moves nothing.
-- `Runner` repeats a step until a goal: `run(() => done)`, `pause()`, `reset()`.
+- `Runner` repeats a step: `run(() => done)`, `play()`, `step()`, `pause()`, `reset()`.
+- A press can arrive during a step. After each `await`, check that the state is still yours before
+  you write a message.
 
 Set the final style on the element, then animate toward it. Do not use `fill: 'forwards'`.
 Move things in `cqw` and `cqh` units of the stage, so a resize needs no measuring.
@@ -59,8 +61,8 @@ Do not extract a new shared part until a second figure needs it.
 ## 4. Style
 
 - The figure is a console window. Labels are 11px Departure Mono. The caption is JetBrains Mono.
-- An accent fill means "active now". Use it for nothing else on the stage, apart from the main
-  button. Show failure with a dashed border, the dither and a word. There is no red.
+- An accent fill means "active now", "accepted" or "time left". Use it for nothing else on the
+  stage. Show failure with a dashed border, the dither and a word. There is no red.
 - Show amounts as cells (one cell is one second), and messages as small labels with the real
   command on them (`SET NX`, `(nil)`).
 - Moves take 250 to 900 ms, with `cubic-bezier(.4, 0, .2, 1)`. State changes are instant.
@@ -71,7 +73,7 @@ Do not extract a new shared part until a second figure needs it.
 
 `tests/e2e/explainers.spec.ts` finds every explainer by itself. It checks that the figure is still
 at first, that only `transform` and `opacity` animate, that no control moves, that targets are 44px,
-and that reduced motion moves nothing. Add one test for the behaviour of your figure.
+that reduced motion moves nothing, that the figure fits 320px, and that axe finds no violation. Add one test for the behaviour of your figure.
 
 ```bash
 pnpm exec playwright test explainers

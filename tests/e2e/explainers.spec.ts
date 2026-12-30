@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
 const POSTS_DIR = 'src/content/posts';
@@ -52,14 +53,45 @@ for (const { slug, name } of EXPLAINERS) {
       const figure = await open(page, slug, name);
       const before = await controlBoxes(figure);
       for (const box of before) expect(Number(box.split(' ')[3])).toBeGreaterThanOrEqual(44);
+      const seen = new Set<string>();
       for (const button of await figure.getByRole('button').all()) {
         await button.click();
         for (let sample = 0; sample < 6; sample++) {
-          for (const property of await animated(figure)) expect(['transform', 'opacity']).toContain(property);
+          for (const property of await animated(figure)) seen.add(property);
           await page.waitForTimeout(120);
         }
         expect(await controlBoxes(figure)).toEqual(before);
       }
+      expect(seen.size).toBeGreaterThan(0);
+      expect([...seen].filter((property) => !['transform', 'opacity'].includes(property))).toEqual([]);
+    });
+
+    test('fits a 320px screen, and never moves a control there', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      const figure = await open(page, slug, name);
+      const before = await controlBoxes(figure);
+      for (const button of await figure.getByRole('button').all()) {
+        await button.click();
+        await page.waitForTimeout(300);
+        expect(await controlBoxes(figure)).toEqual(before);
+      }
+      const outside = await figure.evaluate((el) => {
+        const { left, right } = el.getBoundingClientRect();
+        return [...el.querySelectorAll('.explain-stage *, input, button')]
+          .filter((child) => {
+            const box = child.getBoundingClientRect();
+            return box.width > 0 && (box.left < left || box.right > right);
+          })
+          .map((child) => child.outerHTML.slice(0, 80));
+      });
+      expect(outside).toEqual([]);
+    });
+
+    test('has no accessibility violations after a press', async ({ page }) => {
+      const figure = await open(page, slug, name);
+      await figure.getByRole('button').first().click();
+      const { violations } = await new AxeBuilder({ page }).include(`[data-explainer="${name}"]`).analyze();
+      expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
     });
 
     test('moves nothing under reduced motion', async ({ page }) => {
@@ -119,6 +151,67 @@ test('an expiry shorter than the renewal lets two workers run', async ({ page })
   await expect(part(figure, 'overlap')).not.toHaveText('0', { timeout: 10_000 });
 });
 
+test('an expiry equal to the renewal never says that a held lock is free', async ({ page }) => {
+  const figure = await open(page, LOCK_POST, 'lock-pool:crash');
+  await figure.getByRole('slider', { name: 'EXPIRE AFTER', exact: true }).fill('5');
+  await press(figure, 'PLAY');
+  await expect(part(figure, 'status')).toHaveText('Worker 4 set the key and has the lock.', { timeout: 10_000 });
+  await expect(part(figure, 'holder')).toHaveText('"worker 4"');
+});
+
+test('a crash during motion keeps its message', async ({ page }) => {
+  const figure = await open(page, LOCK_POST, 'lock-pool:crash');
+  await press(figure, 'CRASH HOLDER');
+  // Worker 1 takes the key while its reply is still on the way.
+  await expect(part(figure, 'holder')).toHaveText('"worker 1"', { timeout: 15_000 });
+  await press(figure, 'CRASH HOLDER');
+  const message = 'Worker 1 crashed. Its key is still in Redis. Worker 4 starts again.';
+  await expect(part(figure, 'status')).toHaveText(message);
+  await page.waitForTimeout(1000);
+  await expect(part(figure, 'status')).toHaveText(message);
+});
+
+test('every fast press on +1S counts', async ({ page }) => {
+  const figure = await open(page, LOCK_POST, 'lock-pool:shutdown');
+  for (let i = 0; i < 5; i++) await press(figure, '+1S');
+  await expect(part(figure, 'clock')).toHaveText('T+05s');
+  await expect(figure).toHaveAttribute('data-mode', 'idle');
+  await expect(part(figure, 'clock')).toHaveText('T+05s');
+});
+
+test('PLAY continues after another press', async ({ page }) => {
+  const figure = await open(page, LOCK_POST, 'lock-terminals');
+  await press(figure, 'PLAY');
+  await press(figure, 'START :3001');
+  await expect(part(figure, 'clock')).toHaveText('T+09s', { timeout: 12_000 });
+});
+
+test('reduced motion still shows the Redis commands', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const figure = await open(page, LOCK_POST, 'lock-pool:acquire');
+  await press(figure, 'START ALL 4');
+  await expect(figure.locator('.explain-packet')).toHaveText(['SET NX', 'SET NX', 'SET NX', 'SET NX']);
+  await expect(figure.locator('.explain-packet[data-ok="true"]')).toHaveText('OK');
+});
+
+test('the slider and the simulation agree after the Back button', async ({ page }) => {
+  const figure = await open(page, LOCK_POST, 'lock-pool:crash');
+  await figure.getByRole('slider').fill('3');
+  await page.goto('/posts/');
+  await page.goBack();
+  await expect(figure).toHaveAttribute('data-ready', '');
+  const value = await figure.getByRole('slider').inputValue();
+  await expect(part(figure, 'expiry')).toHaveText(`${value}s`);
+  await expect(part(figure, 'ttl')).toHaveText(`TTL ${value}s`);
+});
+
+test('a waiting server also logs the release when it stops', async ({ page }) => {
+  const figure = await open(page, LOCK_POST, 'lock-terminals');
+  await press(figure, 'START :3001');
+  await press(figure, 'STOP :3001');
+  await expect(figure.locator('[data-worker="2"]')).toContainText('Releasing lock');
+});
+
 test('the second server takes the lock after the first one stops', async ({ page }) => {
   const figure = await open(page, LOCK_POST, 'lock-terminals');
   await press(figure, 'START :3001');
@@ -133,7 +226,7 @@ test('the machine follows its signals and ignores the ones a state does not list
   await press(figure, 'onDone');
   await expect(part(figure, 'status')).toContainText('idle does not list onDone');
   // Presses without a wait: each one must still count.
-  for (const signal of ['TRY_ACQUIRE_LOCK', 'onDone', 'after 5000ms', 'onError']) await press(figure, signal);
+  for (const signal of ['TRY_ACQUIRE_LOCK', 'onDone', 'after 5s', 'onError']) await press(figure, signal);
   await expect(active).toHaveAttribute('data-state', 'pause_work');
   for (const signal of ['STOP', 'onDone', 'onDone']) await press(figure, signal);
   await expect(active).toHaveAttribute('data-state', 'idle');

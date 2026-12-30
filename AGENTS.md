@@ -33,9 +33,10 @@ A merge to `master` deploys to production.
 
 ## Setup
 
-mise installs Node and pnpm from `mise.toml`. Use pnpm, never npm. Cloudflare Pages takes pnpm
-from its `PNPM_VERSION` variable, so a pnpm bump in `mise.toml` also needs that variable changed.
-Each new worktree needs its own install.
+mise installs Node, pnpm and `cf` (the Cloudflare CLI) from `mise.toml`. Use pnpm, never npm.
+Versions are exact, never ranges. A pnpm bump in `mise.toml` also needs `packageManager` in
+`package.json` changed, and a Node bump also needs `.node-version` changed. Each new worktree needs
+its own install.
 
 ```bash
 mise install

@@ -40,15 +40,15 @@ The full spec is in `docs/design-system.md`; the rules for working on it are in
 
 ## Development
 
-[mise](https://mise.jdx.dev) installs Node and pnpm, locally and in CI through
-`jdx/mise-action`. The versions are pinned in four places, and they must agree:
+[mise](https://mise.jdx.dev) installs Node, pnpm and `cf` (the Cloudflare CLI),
+locally and in CI through `jdx/mise-action`. Every version is exact. Node and
+pnpm are pinned in three places, and they must agree:
 
 | Place | Pins | Read by |
 |---|---|---|
-| `mise.toml` | Node, pnpm | mise locally, and `jdx/mise-action` in CI |
+| `mise.toml` | Node, pnpm, `cf` | mise locally, and `jdx/mise-action` in CI |
 | `.node-version` | Node | Cloudflare Pages, which does not read `mise.toml` |
-| `package.json` `packageManager` | pnpm | pnpm itself, which refuses to run as another version |
-| `PNPM_VERSION` in the Pages project settings | pnpm | Cloudflare Pages, whose docs name only this variable |
+| `package.json` `packageManager` | pnpm | Cloudflare Pages, and pnpm itself, which refuses to run as another version |
 
 Astro 7 needs Node 22.12 or newer, and the Pages build image will not read the
 version from `package.json` engines, so the second file is what keeps
@@ -137,14 +137,11 @@ The build command does not: it lives in the Pages project settings, so it has
 to be set there by hand. Nothing else in `wrangler.toml` is needed, because
 the site is static and ships no Pages Functions.
 
-The Pages project also needs the environment variable `PNPM_VERSION` set to
-the exact pnpm version in `mise.toml`, for production and preview builds. The
-[Pages build image docs](https://developers.cloudflare.com/pages/configuration/build-image/)
-name only this variable for choosing pnpm, and the default is pnpm 10. They
-do not say whether Pages reads `packageManager`. Plain pnpm 10 cannot switch
-itself to pnpm 12, so relying on the default can stop the install. An exact
-match with `packageManager` works whichever way Pages picks pnpm. Update the
-variable whenever `mise.toml` changes pnpm.
+Pages takes the Node and pnpm versions from this repository, so the project needs
+no version variables. The build log prints the versions it detected.
+
+The Pages project is named `bpaulino`. To read its settings, log in with
+`cf auth login` and run `cf pages get bpaulino`.
 
 ### Preview deployments
 

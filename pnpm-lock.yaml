@@ -1762,8 +1762,8 @@ packages:
   inline-style-parser@0.2.11:
     resolution: {integrity: sha512-3/nbHFzf1mNvNFGNHTRcBzNfoWCn6m388jFVDIn3clSp09NRhvN51skXZ7En4CFL2VuJQOseuBHiWdm8JHuaww==}
 
-  iron-webcrypto@1.2.2:
-    resolution: {integrity: sha512-vZ/7btuGd6tR4dqG3jofweqKdhv6MdTStoLGYlBDosMAOXjYYEMQnbqIcwWsE2ToWh2kZ9yTf8NpR/JWuaTqwA==}
+  iron-webcrypto@1.2.3:
+    resolution: {integrity: sha512-dZacR3tmhpKsChz9Z5DFzCohLaFFao2cLrzMKbQ2kcPdbzKqH36w6MOBEC0IqHqjWcYZ8Fk2PVxetBNW20cC6A==}
 
   is-alphabetical@2.0.1:
     resolution: {integrity: sha512-FWyyY60MeTNyeSRpkM2Iry0G9hpr7/9kD40mD/cGQEuilcZYS4okz8SN2Q6rLCJ8gbCt6fN+rC+6tMGS99LaxQ==}
@@ -4304,7 +4304,7 @@ snapshots:
       crossws: 0.3.5
       defu: 6.1.7
       destr: 2.0.5
-      iron-webcrypto: 1.2.2
+      iron-webcrypto: 1.2.3
       node-mock-http: 1.0.5
       radix3: 1.1.2
       ufo: 1.6.4
@@ -4448,7 +4448,7 @@ snapshots:
 
   inline-style-parser@0.2.11: {}
 
-  iron-webcrypto@1.2.2: {}
+  iron-webcrypto@1.2.3: {}
 
   is-alphabetical@2.0.1: {}
 

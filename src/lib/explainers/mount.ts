@@ -1,3 +1,4 @@
+import { mountSplitDns } from './split-dns-view';
 import { mountLockMachine } from './lock-machine-view';
 import { mountLockPool } from './lock-pool';
 import { mountLockTerminals } from './lock-terminals';
@@ -5,6 +6,7 @@ import { mountMaxStartups } from './max-startups-view';
 import { mountRetryTimeline } from './retry-timeline';
 
 const MOUNTS: Record<string, (root: HTMLElement) => void> = {
+  'split-dns': mountSplitDns,
   'lock-terminals': mountLockTerminals,
   'lock-pool:acquire': (root) => mountLockPool(root, 'acquire'),
   'lock-pool:shutdown': (root) => mountLockPool(root, 'shutdown'),

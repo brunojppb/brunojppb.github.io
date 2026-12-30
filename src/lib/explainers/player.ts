@@ -34,7 +34,8 @@ export function replayActions(
         runner.pause();
         return;
       }
-      if (atEnd()) rewind();
+      // A pause can come after the last step. PLAY then ends that run.
+      if (atEnd() && root.dataset.mode !== 'paused') rewind();
       runner.run(atEnd);
     },
     step() {

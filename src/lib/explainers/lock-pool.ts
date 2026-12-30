@@ -10,12 +10,12 @@ import {
 import { LockView, SECOND_MS } from './lock-view';
 import { describeSecond, noHolder, wording, type Command } from './pool-text';
 import { POOL_Y, poolSim, workerX, type PoolScene } from './scenes';
+import { EASE } from './stage';
 
 const TRAVEL_MS = 270;
 const STAGGER_MS = 50;
 /** How long a command stays when nothing moves. */
 const READ_MS = 900;
-const EASE = 'cubic-bezier(.4, 0, .2, 1)';
 
 /** How far a packet stays from the box it leaves or reaches. */
 const GAP = 11;

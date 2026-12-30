@@ -2,7 +2,7 @@ import { definitionRows, route, type Point } from './chart';
 import { part } from './dom';
 import { RETRY_SECONDS } from './lock-sim';
 import { LOCK_MACHINE, transition, type Signal, type State } from './lock-machine';
-import { Stage } from './stage';
+import { EASE, Stage } from './stage';
 
 /** Milliseconds the token needs to cross the full width of the chart. */
 const CROSSING_MS = 900;
@@ -74,7 +74,7 @@ export function mountLockMachine(root: HTMLElement): void {
     const { keyframes, duration } = travel(route(state, signal));
     // Without motion, the lit arrow and the lit row stay long enough to read.
     if (stage.reduced) await stage.wait(READ_MS);
-    else await stage.play(token, keyframes, { duration, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+    else await stage.play(token, keyframes, { duration, easing: EASE });
     state = next;
     render();
     say(describe(state));

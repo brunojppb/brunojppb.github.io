@@ -14,8 +14,9 @@ import {
   workerX,
   type PoolScene,
 } from './scenes';
+import { maxStartups } from './max-startups-markup';
 import { retryTimeline } from './retry-markup';
-import { button, shell, type Shell } from './shell';
+import { button, shell, slider, type Shell } from './shell';
 
 const TIME_CONTROLS = button('play', 'PLAY') + button('step', '+1S') + button('reset', 'RESET');
 
@@ -62,9 +63,18 @@ function pool(scene: PoolScene): string {
   const wires = sim.workers
     .map((w) => `<path d="M${workerX(w.id)} ${POOL_Y.workers}V${POOL_Y.bend}H50V${POOL_Y.redis}"/>`)
     .join('');
-  const slider =
+  const expiry =
     scene === 'crash'
-      ? `<label class="explain-range"><span>EXPIRE AFTER <span aria-hidden="true" data-part="expiry">${DEFAULT_TTL}s</span></span><input type="range" min="3" max="20" value="${DEFAULT_TTL}" aria-valuetext="${DEFAULT_TTL} seconds" autocomplete="off" data-do="ttl"></label>`
+      ? slider({
+          action: 'ttl',
+          label: 'EXPIRE AFTER',
+          part: 'expiry',
+          min: 3,
+          max: 20,
+          value: DEFAULT_TTL,
+          text: `${DEFAULT_TTL}s`,
+          spoken: `${DEFAULT_TTL} seconds`,
+        })
       : '';
   return shell({
     ...text,
@@ -72,7 +82,7 @@ function pool(scene: PoolScene): string {
     label: 'Four workers above one Redis server',
     stage: `<div class="explain-pool" style="--workers:${POOL_Y.workers}px;--redis:${POOL_Y.redis}px"><svg aria-hidden="true" viewBox="0 0 100 300" preserveAspectRatio="none">${wires}</svg>${workers}${lockKey(sim, sim.key ? `"worker ${sim.key.holder}"` : '(nil)')}<div aria-hidden="true" data-part="packets"></div></div>
 <div class="explain-stats"><span>JOBS <span data-part="jobs">0</span></span><span>NOBODY WORKED <span data-part="idle">0</span>s</span><span>TWO AT ONCE <span data-part="overlap">0</span>s</span></div>`,
-    controls: slider + button('act', text.action, 'main') + TIME_CONTROLS,
+    controls: expiry + button('act', text.action, 'main') + TIME_CONTROLS,
   });
 }
 
@@ -153,6 +163,7 @@ const EXPLAINERS: Record<string, () => string> = {
   'lock-pool:shutdown': () => pool('shutdown'),
   'lock-pool:crash': () => pool('crash'),
   'lock-machine': machine,
+  'max-startups': maxStartups,
   'retry:immediate': () => retryTimeline('immediate'),
   'retry:backoff': () => retryTimeline('backoff'),
 };

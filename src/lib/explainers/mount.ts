@@ -1,6 +1,7 @@
 import { mountLockMachine } from './lock-machine-view';
 import { mountLockPool } from './lock-pool';
 import { mountLockTerminals } from './lock-terminals';
+import { mountMaxStartups } from './max-startups-view';
 import { mountRetryTimeline } from './retry-timeline';
 
 const MOUNTS: Record<string, (root: HTMLElement) => void> = {
@@ -9,6 +10,7 @@ const MOUNTS: Record<string, (root: HTMLElement) => void> = {
   'lock-pool:shutdown': (root) => mountLockPool(root, 'shutdown'),
   'lock-pool:crash': (root) => mountLockPool(root, 'crash'),
   'lock-machine': mountLockMachine,
+  'max-startups': mountMaxStartups,
   'retry:immediate': (root) => mountRetryTimeline(root, 'immediate'),
   'retry:backoff': (root) => mountRetryTimeline(root, 'backoff'),
 };

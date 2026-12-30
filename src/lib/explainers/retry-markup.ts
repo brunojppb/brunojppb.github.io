@@ -10,7 +10,7 @@ import {
   waitMs,
   type Strategy,
 } from './retry-sim';
-import { button, shell } from './shell';
+import { button, shell, slider } from './shell';
 
 const SECONDS = (COLUMNS * COLUMN_MS) / 1000;
 
@@ -48,7 +48,17 @@ export function retryTimeline(strategy: Strategy): string {
   ].join('');
   const axis = Array.from({ length: SECONDS + 1 }, (_, s) => `<span style="left:${(s / SECONDS) * 100}%">${s}s</span>`).join('');
   const legend = LEGEND.map(([cell, text]) => `<span><i data-cell="${cell}"></i>${text}</span>`).join('');
-  const slider = `<label class="explain-range"><span>QUIET NEEDED <span aria-hidden="true" data-part="quiet">${DEFAULT_QUIET_MS}ms</span></span><input type="range" min="100" max="2000" step="100" value="${DEFAULT_QUIET_MS}" aria-valuetext="${DEFAULT_QUIET_MS} milliseconds" autocomplete="off" data-do="quiet"></label>`;
+  const quiet = slider({
+    action: 'quiet',
+    label: 'QUIET NEEDED',
+    part: 'quiet',
+    min: 100,
+    max: 2000,
+    step: 100,
+    value: DEFAULT_QUIET_MS,
+    text: `${DEFAULT_QUIET_MS}ms`,
+    spoken: `${DEFAULT_QUIET_MS} milliseconds`,
+  });
   return shell({
     ...TEXT[strategy],
     clock: `${SECONDS}.0s`,
@@ -58,8 +68,8 @@ export function retryTimeline(strategy: Strategy): string {
 <div class="explain-stats"><span>CALLS <span data-part="calls">${calls}</span></span><span>FAILED <span data-part="failed">${failed}</span></span><span>ANSWERED <span data-part="answered">${answered}</span></span></div>`,
     status: statusAt(outage, COLUMNS),
     controls:
-      (strategy === 'backoff' ? slider : '') +
-      button('break', 'BREAK THE API', 'main') +
+      (strategy === 'backoff' ? quiet : '') +
+      button('start', 'BREAK THE API', 'main') +
       (strategy === 'backoff' ? button('backoff', 'TURN BACKOFF OFF') : '') +
       button('play', 'PLAY') +
       button('step', `+${COLUMN_MS}MS`),

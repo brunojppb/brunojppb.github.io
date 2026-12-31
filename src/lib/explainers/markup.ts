@@ -16,6 +16,7 @@ import {
   type PoolScene,
 } from './scenes';
 import { clickAwayCallback, clickAwayTarget } from './click-away-markup';
+import { dockerLayers } from './docker-layers-markup';
 import { fail2ban } from './fail2ban-markup';
 import { gitFlow } from './git-flow-markup';
 import { maxStartups } from './max-startups-markup';
@@ -172,6 +173,7 @@ const EXPLAINERS: Record<string, () => string> = {
   'lock-pool:shutdown': () => pool('shutdown'),
   'lock-pool:crash': () => pool('crash'),
   'lock-machine': machine,
+  'docker-layers': dockerLayers,
   fail2ban,
   'git-flow': gitFlow,
   'max-startups': maxStartups,

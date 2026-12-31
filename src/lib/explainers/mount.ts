@@ -1,4 +1,5 @@
 import { mountClickAwayCallback, mountClickAwayTarget } from './click-away-view';
+import { mountDockerLayers } from './docker-layers-view';
 import { mountFail2ban } from './fail2ban-view';
 import { mountGitFlow } from './git-flow-view';
 import { mountSplitDns } from './split-dns-view';
@@ -19,6 +20,7 @@ const MOUNTS: Record<string, (root: HTMLElement) => void> = {
   'lock-pool:shutdown': (root) => mountLockPool(root, 'shutdown'),
   'lock-pool:crash': (root) => mountLockPool(root, 'crash'),
   'lock-machine': mountLockMachine,
+  'docker-layers': mountDockerLayers,
   fail2ban: mountFail2ban,
   'git-flow': mountGitFlow,
   'max-startups': mountMaxStartups,

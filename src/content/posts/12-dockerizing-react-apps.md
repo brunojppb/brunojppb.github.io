@@ -36,8 +36,10 @@ following content:
 FROM node:12.2.0-alpine as build
 ENV PATH /app/node_modules/.bin:$PATH
 WORKDIR /app
-COPY . /app
+# Packages first, so a change in the code does not install them again
+COPY package*.json /app/
 RUN npm install
+COPY . /app
 RUN npm run build
 
 # production image using nginx and including our
@@ -60,6 +62,22 @@ creates an intermediary image with our dependencies that can be thrown away
 after build. Soon after that, we install all the dependencies from my React app
 with `npm install` and later we execute `npm run build` to compile the React app
 optimized for production.
+
+The order of these steps is important. Docker keeps the result of each step in a
+cache, and it runs a step again only when the instruction, its files or a step
+before it changed. That is why we copy `package.json` and install the packages
+before we copy the rest of the code.
+
+<figure data-explainer="docker-layers"></figure>
+
+We also need a `.dockerignore` file next to the `Dockerfile`. Without it,
+`COPY . /app` copies the `node_modules` folder of your machine over the packages
+that we just installed:
+
+```shell
+node_modules
+build
+```
 
 On the second half of the code, we create a new Docker image based on
 `nginx:1.16.0-alpine` which is also a tiny linux including

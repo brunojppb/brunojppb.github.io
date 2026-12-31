@@ -160,6 +160,17 @@
   background: var(--color-accent);
 }
 
+/* ---- names and their values -------------------------------- */
+
+.explain-check {
+  display: grid;
+  grid-template-columns: var(--names, 14ch) 1fr;
+  padding-top: calc(var(--spacing) * 3);
+  color: var(--color-ink);
+}
+
+.explain-check > span:not([data-part]) { color: var(--color-ink-muted) }
+
 /* ---- a map of nodes ---------------------------------------- */
 
 .explain-map {

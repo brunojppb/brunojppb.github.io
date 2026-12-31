@@ -18,17 +18,7 @@ import {
 import { bubblePath, inModal, NAMES, openModal, renderParent, tapOutside, type Box, type DomNode, type Renders } from './click-away-sim';
 import { onAction, part, say } from './dom';
 import { carry, READ_MS } from './packet';
-import { isCancelled, Stage } from './stage';
-
-/** Plays one scene at a time. A new scene ends the one before it. */
-function createScenes(stage: Stage): (scene: () => Promise<void>) => void {
-  return (scene) => {
-    stage.cancel();
-    scene().catch((error: unknown) => {
-      if (!isCancelled(error)) throw error;
-    });
-  };
-}
+import { createScenes, Stage } from './stage';
 
 export function mountClickAwayTarget(root: HTMLElement): void {
   const stage = new Stage(root);

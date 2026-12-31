@@ -56,6 +56,18 @@ const controlBoxes = (figure: Locator) =>
     });
   });
 
+/** The start of every element that sticks out of its figure. */
+const outside = (figure: Locator): Promise<string[]> =>
+  figure.evaluate((el) => {
+    const { left, right } = el.getBoundingClientRect();
+    return [...el.querySelectorAll('.explain-stage *, input, button')]
+      .filter((child) => {
+        const box = child.getBoundingClientRect();
+        return box.width > 0 && (box.left < left || box.right > right);
+      })
+      .map((child) => child.outerHTML.slice(0, 80));
+  });
+
 for (const { slug, name } of EXPLAINERS) {
   test.describe(`${slug}: ${name}`, () => {
     test('is still until the reader acts', async ({ page }) => {
@@ -89,17 +101,8 @@ for (const { slug, name } of EXPLAINERS) {
         await button.click();
         await page.waitForTimeout(300);
         expect(await controlBoxes(figure)).toEqual(before);
+        expect(await outside(figure)).toEqual([]);
       }
-      const outside = await figure.evaluate((el) => {
-        const { left, right } = el.getBoundingClientRect();
-        return [...el.querySelectorAll('.explain-stage *, input, button')]
-          .filter((child) => {
-            const box = child.getBoundingClientRect();
-            return box.width > 0 && (box.left < left || box.right > right);
-          })
-          .map((child) => child.outerHTML.slice(0, 80));
-      });
-      expect(outside).toEqual([]);
     });
 
     test('has no accessibility violations after a press', async ({ page }) => {
@@ -467,4 +470,22 @@ test('only the first version calls an old onClose', async ({ page }) => {
   await press(figure, 'OPEN AGAIN');
   await press(figure, 'TAP OUTSIDE');
   await expect(calls('first')).toHaveText('CALLED onClose #8CURRENT');
+});
+
+test('a hotfix goes to an open release, and reaches develop with it', async ({ page }) => {
+  const figure = await open(page, '2-arquitetura-de-branching-para-desenvolvimento-com-git', 'git-flow');
+  await press(figure, 'CRIAR RELEASE');
+  await press(figure, 'CRIAR HOTFIX');
+  await press(figure, 'MERGEAR RELEASE');
+  await expect(part(figure, 'status')).toContainText('Mergeie hotfix-1.2.2 primeiro');
+  await press(figure, 'MERGEAR HOTFIX');
+  await expect(part(figure, 'status')).toContainText('hotfix-1.2.2 entrou em master e em release-1.3, mas não em develop');
+  await expect(part(figure, 'missing')).toHaveText('1');
+  await press(figure, 'MERGEAR RELEASE');
+  await expect(part(figure, 'missing')).toHaveText('0');
+  await expect(part(figure, 'clock')).toHaveText('PRODUÇÃO 1.3');
+  await press(figure, 'RECOMEÇAR');
+  await press(figure, 'CRIAR RELEASE');
+  await expect(part(figure, 'status')).toContainText('não tem feature nova');
+  await expect(figure.locator('.explain-commit')).toHaveCount(2);
 });

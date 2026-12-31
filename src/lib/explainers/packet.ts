@@ -29,8 +29,9 @@ export async function carry(stage: Stage, packets: HTMLElement, label: string, p
   const packet = document.createElement('span');
   packet.className = 'explain-packet';
   packet.textContent = label;
-  const [a, b, c] = points;
-  const middle = c ? b : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  // The corner in the middle, or the center of the part in the middle.
+  const [a, b] = [points[Math.ceil(points.length / 2) - 1], points[Math.floor(points.length / 2)]];
+  const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   packet.style.transform = at(stage.reduced ? middle : points.at(-1)!);
   packets.append(packet);
   try {

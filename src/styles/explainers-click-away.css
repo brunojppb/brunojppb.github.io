@@ -83,17 +83,6 @@
 
 .explain-dom [data-part='packets'] { pointer-events: none }
 
-/* ---- the values that decide -------------------------------- */
-
-.explain-check {
-  display: grid;
-  grid-template-columns: 14ch 1fr;
-  padding-top: calc(var(--spacing) * 3);
-  color: var(--color-ink);
-}
-
-.explain-check > span:not([data-part]) { color: var(--color-ink-muted) }
-
 /* ---- the parent and the two versions ------------------------ */
 
 .explain-renders .explain-node { width: 46% }

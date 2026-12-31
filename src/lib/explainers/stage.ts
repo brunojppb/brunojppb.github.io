@@ -88,3 +88,13 @@ export class Stage {
     }
   }
 }
+
+/** Plays one scene at a time. A new scene ends the one before it. */
+export function createScenes(stage: Stage): (scene: () => Promise<void>) => void {
+  return (scene) => {
+    stage.cancel();
+    scene().catch((error: unknown) => {
+      if (!isCancelled(error)) throw error;
+    });
+  };
+}

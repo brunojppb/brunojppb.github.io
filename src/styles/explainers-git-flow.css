@@ -1,0 +1,76 @@
+/* ---- a graph of commits ------------------------------------ */
+
+/* Room for a checkout, a merge and a tag. */
+.explain-command {
+  height: 3lh;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+@media (min-width: 380px) {
+  .explain-command > div::before { content: '$ ' }
+}
+
+.explain-graph {
+  display: grid;
+  grid-template-columns: 9ch 1fr;
+}
+
+.explain-lanes { position: relative }
+
+.explain-lanes span {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  color: var(--color-ink);
+}
+
+/* A support branch exists only while somebody works on it. */
+.explain-lanes [data-open='false'] { color: var(--color-ink-muted) }
+
+/* Half a tag can stand to the left of the first commit, and a label to the right of the last one. */
+.explain-commits { clip-path: inset(0 -12px) }
+
+.explain-commits [data-part='graph'] {
+  position: absolute;
+  inset: 0;
+}
+
+.explain-commits path { stroke: var(--color-ink-muted) }
+
+.explain-commit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--color-ink-secondary);
+  background: var(--color-surface-window);
+}
+
+.explain-commit[data-merge='true'] { background: var(--color-ink-secondary) }
+
+/* Color is the newest commit. The fill still says if it is a merge. */
+.explain-commit[data-active='true'] { border: 2px solid var(--color-accent) }
+.explain-commit[data-active='true'][data-merge='true'] { background: var(--color-accent) }
+
+.explain-commit > span {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-ink);
+}
+
+/* Two tags side by side need two rows on a phone. */
+.explain-commit > [data-high='true'] { bottom: 25px }
+
+/* The label of these buttons changes. Their width does not. */
+.explain[data-explainer='git-flow'] .explain-button { min-width: 152px }
+
+@media (max-width: 639px) {
+  .explain[data-explainer='git-flow'] .explain-button {
+    flex: 1 0 calc(50% - var(--spacing));
+    min-width: 0;
+  }
+}

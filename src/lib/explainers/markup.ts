@@ -17,6 +17,7 @@ import {
 } from './scenes';
 import { clickAwayCallback, clickAwayTarget } from './click-away-markup';
 import { fail2ban } from './fail2ban-markup';
+import { gitFlow } from './git-flow-markup';
 import { maxStartups } from './max-startups-markup';
 import { redisCluster } from './redis-cluster-markup';
 import { retryTimeline } from './retry-markup';
@@ -171,6 +172,7 @@ const EXPLAINERS: Record<string, () => string> = {
   'lock-pool:crash': () => pool('crash'),
   'lock-machine': machine,
   fail2ban,
+  'git-flow': gitFlow,
   'max-startups': maxStartups,
   'redis-cluster': redisCluster,
   'retry:immediate': () => retryTimeline('immediate'),

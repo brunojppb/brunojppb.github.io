@@ -44,7 +44,8 @@ release.
    Ilustração da arquitetura de branching
 </span>
 
-![Ilustração da arquitetura de branching](/assets/images/posts/git_branch_architecture.jpg)
+<figure data-explainer="git-flow"></figure>
+
 Fonte:
 [A successful Git branching model](http://nvie.com/posts/a-successful-git-branching-model/)
 
@@ -100,7 +101,7 @@ nova branch a partir de **develop** com o seguinte comando:
 ```shell
   $ git checkout -b feature-name develop
   # criação da branch 'feature-name'
-  # e checkout para 'feature-branch'
+  # e checkout para 'feature-name'
 ```
 
 Agora estamos aptos a criar nossa funcionalidade nessa nova branch. Ao termino
@@ -115,7 +116,7 @@ da implementação da nova funcionalidade, devemos mergear nossas modificações
   $ git pull
   # Recuperando novas atualizações que estão em origin/develop(repositório central) e mergindo em nossa branch develop local
   $ git merge --no-ff feature-name
-  # mergindo nossa feature branch em develop usando o parametro --no-ff para não perdermos informações sobre o histórico de commits da nossa feature branch. O histórico não é perdido, mas sim mergido na branch develop onde, em uma futura consulta, irá sugerir que trabalhamos diretamente em develop, onde não estaria correto.
+  # mergindo nossa feature branch em develop usando o parametro --no-ff para não perdermos informações sobre o histórico de commits da nossa feature branch. Sem esse parametro, os commits não são perdidos, mas o histórico pode sugerir, em uma futura consulta, que trabalhamos diretamente em develop, o que não estaria correto.
   $ git branch -d feature-name
   # excluindo a nossa feature-branch localmente
   git push origin develop
@@ -195,8 +196,8 @@ $ git merge --no-ff release-1.2
 # mergindo nova release branch em master
 $ git tag -a 1.2
 # criação da tag para esse novo release em produção
-$ git push origin master
-# Atualizando a branch master no repositorio central
+$ git push origin master 1.2
+# Atualizando a branch master e enviando a tag para o repositorio central
 # Onde refletirá o novo release para produção
 
 # Agora precisamos atualizar a branch develop com as
@@ -247,7 +248,7 @@ comandos:
 $ git checkout -b hotfix-1.2.1 master
 # criando hotfix branch apartir da master, criando um nova versão para essa correção
 # Agora podemos trabalhar na correção do bug encontrado em produção
-$ git commit -m "Mensagem objetiva"
+$ git commit -a -m "Mensagem objetiva"
 ```
 
 ##### Finalizando correções na Hotfix Branch
@@ -263,11 +264,15 @@ $ git merge --no-ff hotfix-1.2.1
 # mergindo alterações da hotfix branch na master
 $ git tag -a 1.2.1
 # Criando nova tag para refletir a nova versão com as correções
+$ git push origin master 1.2.1
+# Enviando a master e a nova tag para o repositorio central
 
 # Agora precisamos adicionar essas correções em develop
 $ git checkout develop
 $ git pull
 $ git merge --no-ff hotfix-1.2.1
+$ git push origin develop
+# atualizando a branch develop no repositorio central
 
 # pro fim, remova a hotfix branch
 $ git branch -d hotfix-1.2.1

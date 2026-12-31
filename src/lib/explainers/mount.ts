@@ -1,5 +1,6 @@
 import { mountClickAwayCallback, mountClickAwayTarget } from './click-away-view';
 import { mountFail2ban } from './fail2ban-view';
+import { mountGitFlow } from './git-flow-view';
 import { mountSplitDns } from './split-dns-view';
 import { mountLockMachine } from './lock-machine-view';
 import { mountLockPool } from './lock-pool';
@@ -18,6 +19,7 @@ const MOUNTS: Record<string, (root: HTMLElement) => void> = {
   'lock-pool:crash': (root) => mountLockPool(root, 'crash'),
   'lock-machine': mountLockMachine,
   fail2ban: mountFail2ban,
+  'git-flow': mountGitFlow,
   'max-startups': mountMaxStartups,
   'redis-cluster': mountRedisCluster,
   'retry:immediate': (root) => mountRetryTimeline(root, 'immediate'),

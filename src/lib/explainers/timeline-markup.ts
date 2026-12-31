@@ -12,7 +12,8 @@ interface Timeline {
   every: number;
 }
 
-const lane = ({ name, cells }: Lane): string =>
+/** One named row of cells. */
+export const lane = ({ name, cells }: Lane): string =>
   `<div class="explain-lane"><span>${name}</span><span class="explain-cells">${cells.map((c) => `<i data-cell="${c}"></i>`).join('')}</span></div>`;
 
 /** Lanes of cells above an axis in seconds, with a playhead. */

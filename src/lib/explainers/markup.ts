@@ -15,6 +15,7 @@ import {
   workerX,
   type PoolScene,
 } from './scenes';
+import { fail2ban } from './fail2ban-markup';
 import { maxStartups } from './max-startups-markup';
 import { redisCluster } from './redis-cluster-markup';
 import { retryTimeline } from './retry-markup';
@@ -166,6 +167,7 @@ const EXPLAINERS: Record<string, () => string> = {
   'lock-pool:shutdown': () => pool('shutdown'),
   'lock-pool:crash': () => pool('crash'),
   'lock-machine': machine,
+  fail2ban,
   'max-startups': maxStartups,
   'redis-cluster': redisCluster,
   'retry:immediate': () => retryTimeline('immediate'),

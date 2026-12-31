@@ -17,7 +17,7 @@ import {
 } from './click-away-scene';
 import { bubblePath, inModal, NAMES, openModal, renderParent, tapOutside, type Box, type DomNode, type Renders } from './click-away-sim';
 import { onAction, part, say } from './dom';
-import { carry, READ_MS } from './packet';
+import { carry, openMap, READ_MS } from './packet';
 import { createScenes, Stage } from './stage';
 
 export function mountClickAwayTarget(root: HTMLElement): void {
@@ -117,10 +117,7 @@ export function mountClickAwayTarget(root: HTMLElement): void {
 }
 
 export function mountClickAwayCallback(root: HTMLElement): void {
-  const stage = new Stage(root);
-  const play = createScenes(stage);
-  const packets = part(root, 'packets');
-  const nodes = [...root.querySelectorAll<HTMLElement>('[data-node]')];
+  const { stage, play, packets, nodes } = openMap(root);
   let state = FIRST_RENDERS;
   /** The state at the last tap that the listeners heard. */
   let last: Renders | null = null;

@@ -185,8 +185,8 @@ This is what a **monorepo** is. A set of tools and practices that allow you to
 work under the same repository, but still be able to leverage module isolation
 and team autonomy.
 
-In the JavaScript/TypeScript ecosystem, this is possible due to a native feature
-called [workspaces](https://pnpm.io/workspaces) which allows us to manage
+In the JavaScript/TypeScript ecosystem, this is possible due to a package manager
+feature called [workspaces](https://pnpm.io/workspaces) which allows us to manage
 independent packages nested under a top-level root package. You will see that
 applied in practice during this series, but this subtle difference has a huge
 difference:
@@ -196,8 +196,8 @@ difference:
   - Which means that working across different apps and libraries is just
     transparent. No need to clone a different repo, check Node and package
     manager version or anything that could drift apart in your tech stack and
-    standards. With a monorepo, we can guarantee that all apps and libraries are
-    using the exact same version of every dependency.
+    standards. With a monorepo, it is much easier to keep all apps and libraries
+    on the exact same version of every dependency.
 
 - **Module-level isolation with libraries versioned and published individually**
   - Given that packages are isolated, you can still work on them individually,
@@ -206,6 +206,8 @@ difference:
     environment, it can be handled in the exact same way libraries are
     published, just with a different deployment workflow. You will see that
     being applied during this series.
+
+<figure data-explainer="monorepo"></figure>
 
 With that being said, a monorepo isn't a
 [silver bullet](http://worrydream.com/refs/Brooks-NoSilverBullet.pdf). It does

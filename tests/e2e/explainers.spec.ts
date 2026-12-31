@@ -489,3 +489,18 @@ test('a hotfix goes to an open release, and reaches develop with it', async ({ p
   await expect(part(figure, 'status')).toContainText('não tem feature nova');
   await expect(figure.locator('.explain-commit')).toHaveCount(2);
 });
+
+test('the separate apps wait for each fix, and the monorepo apps do not', async ({ page }) => {
+  const figure = await open(page, 'typescript-monorepo-series-what-is-a-monorepo', 'monorepo');
+  const totals = (setup: string) => figure.locator(`[data-totals="${setup}"] span`);
+  await press(figure, 'RESET');
+  await press(figure, 'RENAME A PROP');
+  await expect(totals('separate')).toHaveText(['1 PULL REQUEST', '2 APPS BEHIND', '2 FIXES WAITING']);
+  await expect(totals('monorepo')).toHaveText(['1 PULL REQUEST', '0 APPS BEHIND', '0 FIXES WAITING']);
+  await press(figure, 'UPGRADE WEB');
+  await press(figure, 'UPGRADE ADMIN');
+  await expect(totals('separate')).toHaveText(['3 PULL REQUESTS', '0 APPS BEHIND', '0 FIXES WAITING']);
+  await press(figure, 'UPGRADE ADMIN');
+  await expect(part(figure, 'status')).toContainText('already has 2.0.0');
+  await expect(totals('separate').first()).toHaveText('3 PULL REQUESTS');
+});

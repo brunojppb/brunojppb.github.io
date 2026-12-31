@@ -19,6 +19,7 @@ import { clickAwayCallback, clickAwayTarget } from './click-away-markup';
 import { fail2ban } from './fail2ban-markup';
 import { gitFlow } from './git-flow-markup';
 import { maxStartups } from './max-startups-markup';
+import { monorepo } from './monorepo-markup';
 import { redisCluster } from './redis-cluster-markup';
 import { retryTimeline } from './retry-markup';
 import { button, shell, slider, type Shell } from './shell';
@@ -174,6 +175,7 @@ const EXPLAINERS: Record<string, () => string> = {
   fail2ban,
   'git-flow': gitFlow,
   'max-startups': maxStartups,
+  monorepo,
   'redis-cluster': redisCluster,
   'retry:immediate': () => retryTimeline('immediate'),
   'retry:backoff': () => retryTimeline('backoff'),

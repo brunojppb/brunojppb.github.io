@@ -1,0 +1,16 @@
+/* The figure of the Fail2Ban post. */
+
+.explain-node[data-node='attacker'],
+.explain-node[data-node='firewall'],
+.explain-node[data-node='ssh'] { width: 21ch }
+
+.explain-minutes {
+  padding-top: calc(var(--spacing) * 4);
+  color: var(--color-ink-muted);
+}
+
+.explain-button[data-do='recidive'] { min-width: 172px }
+
+@media (max-width: 639px) {
+  .explain-button[data-do='recidive'] { flex-basis: 100% }
+}

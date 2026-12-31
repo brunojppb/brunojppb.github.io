@@ -343,6 +343,30 @@ test('a full list of keys says that it starts again', async ({ page }) => {
   await expect(part(figure, 'status')).toContainText('The list starts again.');
 });
 
+const FAIL2BAN_POST = 'hardening-your-server-security-with-fail2ban';
+
+test('recidive stops a fast attacker, and a slow one gets no ban', async ({ page }) => {
+  const figure = await open(page, FAIL2BAN_POST, 'fail2ban');
+  await press(figure, 'START THE ATTACK');
+  await expect(part(figure, 'status')).toContainText('Ban 1.', { timeout: 10_000 });
+  await expect(part(figure, 'status')).toHaveText('8 bans in 2 hours. Still, 3,360 passwords arrive in a week.', { timeout: 25_000 });
+  await press(figure, 'TURN RECIDIVE ON');
+  await expect(part(figure, 'week')).toHaveText('25');
+  await expect(part(figure, 'firewall')).toHaveText('BLOCKS FOR 1 WEEK');
+  await figure.getByRole('slider', { name: 'ONE TRY EVERY', exact: true }).fill('3');
+  await expect(part(figure, 'status')).toHaveText('No ban, also with recidive. 3,360 passwords arrive in a week.');
+  await press(figure, 'TURN RECIDIVE OFF');
+  await expect(part(figure, 'status')).toHaveText('No ban at this speed. 3,360 passwords arrive in a week.');
+});
+
+test('each step moves the attack by one minute', async ({ page }) => {
+  const figure = await open(page, FAIL2BAN_POST, 'fail2ban');
+  for (let i = 0; i < 5; i++) await press(figure, '+1 MIN');
+  await expect(part(figure, 'clock')).toHaveText('0H 05M');
+  await expect(part(figure, 'firewall')).toHaveText('BLOCKS 10 MIN MORE');
+  await expect(part(figure, 'passwords')).toHaveText('5');
+});
+
 const RETRY_POST = 'retrying-api-calls-with-exponential-backoff';
 
 test('an outage without backoff fails every call, and with backoff it ends', async ({ page }) => {

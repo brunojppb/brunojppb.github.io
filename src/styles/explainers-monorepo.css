@@ -1,0 +1,33 @@
+/* ---- three repositories, and one --------------------------- */
+
+/* A solid border is one repository. */
+.explain-repo {
+  position: absolute;
+  inset: 20px 0 0 50.5%;
+  border: 1px solid var(--color-line-accent);
+}
+
+.explain-repo-name {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  letter-spacing: var(--tracking-chrome);
+  color: var(--color-ink-muted);
+}
+
+.explain-repos .explain-node[data-node='library'] { width: 44% }
+
+.explain-repos .explain-node[data-node='npm'] {
+  width: 20%;
+  min-width: 64px;
+  height: 26px;
+}
+
+.explain-repos .explain-node[data-node='app'] {
+  width: 22%;
+  height: 62px;
+}
+
+@media (max-width: 639px) {
+  .explain[data-explainer='monorepo'] .explain-button:not([data-kind='main']) { flex: 1 0 calc(50% - var(--spacing)) }
+}

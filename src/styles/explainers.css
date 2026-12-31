@@ -171,6 +171,21 @@
 
 .explain-check > span:not([data-part]) { color: var(--color-ink-muted) }
 
+/* ---- the results of two sides, each below its own ----------- */
+
+.explain-calls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-top: calc(var(--spacing) * 2);
+  color: var(--color-ink);
+}
+
+.explain-calls > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 /* ---- a map of nodes ---------------------------------------- */
 
 .explain-map {

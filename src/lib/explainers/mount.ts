@@ -6,6 +6,7 @@ import { mountLockMachine } from './lock-machine-view';
 import { mountLockPool } from './lock-pool';
 import { mountLockTerminals } from './lock-terminals';
 import { mountMaxStartups } from './max-startups-view';
+import { mountMonorepo } from './monorepo-view';
 import { mountRedisCluster } from './redis-cluster-view';
 import { mountRetryTimeline } from './retry-timeline';
 
@@ -21,6 +22,7 @@ const MOUNTS: Record<string, (root: HTMLElement) => void> = {
   fail2ban: mountFail2ban,
   'git-flow': mountGitFlow,
   'max-startups': mountMaxStartups,
+  monorepo: mountMonorepo,
   'redis-cluster': mountRedisCluster,
   'retry:immediate': (root) => mountRetryTimeline(root, 'immediate'),
   'retry:backoff': (root) => mountRetryTimeline(root, 'backoff'),

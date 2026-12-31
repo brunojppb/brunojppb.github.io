@@ -1,10 +1,22 @@
+import { part } from './dom';
 import { at, type Point } from './geometry';
-import { EASE, type Stage } from './stage';
+import { createScenes, EASE, Stage } from './stage';
 
 /** How long a reader needs for a short label. */
 export const READ_MS = 450;
 /** Width in pixels that stands for the map when a trip gets its duration. */
 const NOMINAL_WIDTH = 340;
+
+/** What a figure with nodes and messages needs to run. */
+export function openMap(root: HTMLElement) {
+  const stage = new Stage(root);
+  return {
+    stage,
+    play: createScenes(stage),
+    packets: part(root, 'packets'),
+    nodes: [...root.querySelectorAll<HTMLElement>('[data-node]')],
+  };
+}
 
 const distance = (a: Point, b: Point): number => (Math.abs(a.x - b.x) / 100) * NOMINAL_WIDTH + Math.abs(a.y - b.y);
 

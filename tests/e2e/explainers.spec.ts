@@ -504,3 +504,28 @@ test('the separate apps wait for each fix, and the monorepo apps do not', async 
   await expect(part(figure, 'status')).toContainText('already has 2.0.0');
   await expect(totals('separate').first()).toHaveText('3 PULL REQUESTS');
 });
+
+test('a code change installs the packages again only when the code is copied first', async ({ page }) => {
+  const figure = await open(page, '12-dockerizing-react-apps', 'docker-layers');
+  const column = (order: string) => figure.locator(`[data-order="${order}"]`);
+  const install = (order: string) => part(column(order).locator('[data-step="install"]'), 'result');
+  const total = (order: string) => part(column(order), 'total');
+  await press(figure, 'BUILD AGAIN');
+  await expect(total('code')).toHaveText('TOTAL <1s');
+  await expect(install('code')).toHaveText('CACHED');
+  await press(figure, 'EDIT App.js');
+  await expect(total('packages')).toHaveText('TOTAL 3s');
+  await expect(total('code')).toHaveText('BUILDING');
+  await expect(total('code')).toHaveText('TOTAL 23s');
+  await expect(install('packages')).toHaveText('CACHED');
+  await press(figure, 'ADD A PACKAGE');
+  await expect(total('packages')).toHaveText('TOTAL 23s');
+  await expect(part(figure, 'clock')).toHaveText('CHANGED package.json');
+  await expect(part(figure, 'status')).toContainText('Both orders install');
+  // A press during a build ends it, and starts the next one.
+  await press(figure, 'EDIT App.js');
+  await press(figure, 'BUILD AGAIN');
+  await expect(total('code')).toHaveText('TOTAL <1s');
+  await expect(total('packages')).toHaveText('TOTAL <1s');
+  await expect(figure.locator('[data-state="waiting"], [data-state="running"]')).toHaveCount(0);
+});

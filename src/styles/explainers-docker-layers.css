@@ -1,0 +1,67 @@
+/* ---- two builds, step by step ------------------------------ */
+
+.explain-builds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  text-align: center;
+  color: var(--color-ink-muted);
+}
+
+/* Room for the longer stack, so the final images are level. */
+.explain-steps { min-height: 212px }
+
+.explain-builds [role='list'] { padding: var(--spacing) 0 calc(var(--spacing) * 2) }
+
+.explain-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 40px;
+  justify-content: center;
+  margin-bottom: -1px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-code);
+  white-space: nowrap;
+}
+
+/* The space keeps the line of a step that has no result yet. */
+.explain-step [data-part='result']:empty::before { content: '\00a0' }
+
+.explain-step[data-state='ran'] {
+  background: var(--color-surface-window);
+  color: var(--color-ink);
+}
+
+.explain-step[data-state='ran'] [data-part='result'] { color: var(--color-accent-lift) }
+
+.explain-step[data-state='running'] { color: var(--color-ink) }
+
+.explain-step [data-part='bar'] {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--color-ink-muted);
+  transform-origin: left;
+}
+
+.explain-step[data-state='running'] [data-part='bar'] { background: var(--color-accent) }
+
+.explain-step[data-state='cached'] [data-part='bar'],
+.explain-step[data-state='waiting'] [data-part='bar'] { visibility: hidden }
+
+.explain-order,
+.explain-builds [data-part='total'] {
+  display: block;
+  color: var(--color-ink);
+}
+
+@media (max-width: 639px) {
+  .explain[data-explainer='docker-layers'] .explain-button[data-do] { flex: 1 0 calc(50% - var(--spacing)) }
+}
+
+@media (max-width: 379px) {
+  .explain[data-explainer='docker-layers'] .explain-stage { padding-inline: calc(var(--spacing) * 2) }
+  .explain-builds { gap: var(--spacing) }
+}

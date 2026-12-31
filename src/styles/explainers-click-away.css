@@ -1,0 +1,120 @@
+/* ---- the page with a modal, as nested nodes ---------------- */
+
+/* The heights match the stops in click-away-scene.ts. */
+.explain-dom {
+  height: 272px;
+  border: 1px solid var(--color-line-strong);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.explain-dom-name {
+  display: flex;
+  justify-content: space-between;
+  height: 27px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+}
+
+.explain-dom-overlay {
+  position: absolute;
+  inset: 27px 9px 9px;
+  border: 1px solid var(--color-line-strong);
+  background: repeating-linear-gradient(135deg, var(--color-wash-dither-mute) 0 3px, transparent 3px 8px) var(--color-surface-code);
+}
+
+.explain-dom-overlay > span,
+.explain-dom-modal > span {
+  display: block;
+  padding: 3px calc(var(--spacing) * 2);
+}
+
+.explain-dom-modal {
+  position: absolute;
+  top: 29px;
+  left: 8%;
+  right: 8%;
+  height: 154px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-window);
+}
+
+.explain-dom-modal > [data-box] {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 calc(var(--spacing) * 2);
+  border-top: 1px solid var(--color-line-strong);
+  color: var(--color-ink);
+}
+
+.explain-dom-modal > [data-box='body'] { height: 56px }
+
+.explain-dom-modal > [data-box='footer'] {
+  height: 44px;
+  justify-content: flex-end;
+}
+
+.explain-dom [data-box='ok'] {
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-window);
+}
+
+/* Only the edge of a box that holds other boxes is active, so their text stays readable. */
+.explain-dom [data-box][data-active='true'] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.explain-dom-closed {
+  display: none;
+}
+
+.explain-dom[data-open='false'] .explain-dom-overlay { visibility: hidden }
+
+.explain-dom[data-open='false'] .explain-dom-closed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-ink-muted);
+}
+
+.explain-dom [data-part='packets'] { pointer-events: none }
+
+/* ---- the values that decide -------------------------------- */
+
+.explain-check {
+  display: grid;
+  grid-template-columns: 14ch 1fr;
+  padding-top: calc(var(--spacing) * 3);
+  color: var(--color-ink);
+}
+
+.explain-check > span:not([data-part]) { color: var(--color-ink-muted) }
+
+/* ---- the parent and the two versions ------------------------ */
+
+.explain-renders .explain-node { width: 46% }
+
+/* Each result is below its version. */
+.explain-calls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-top: calc(var(--spacing) * 2);
+  color: var(--color-ink);
+}
+
+.explain-calls > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.explain-calls [data-part='age'] {
+  padding: 0 calc(var(--spacing) * 2);
+  border: 1px dashed transparent;
+}
+
+.explain-calls [data-old='true'] [data-part='age'] { border-color: var(--color-ink-muted) }

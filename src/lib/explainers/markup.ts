@@ -15,6 +15,7 @@ import {
   workerX,
   type PoolScene,
 } from './scenes';
+import { clickAwayCallback, clickAwayTarget } from './click-away-markup';
 import { fail2ban } from './fail2ban-markup';
 import { maxStartups } from './max-startups-markup';
 import { redisCluster } from './redis-cluster-markup';
@@ -161,6 +162,8 @@ function machine(): string {
 }
 
 const EXPLAINERS: Record<string, () => string> = {
+  'click-away:target': clickAwayTarget,
+  'click-away:callback': clickAwayCallback,
   'split-dns': splitDns,
   'lock-terminals': terminals,
   'lock-pool:acquire': () => pool('acquire'),

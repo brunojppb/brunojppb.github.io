@@ -31,6 +31,21 @@ const animated = (figure: Locator): Promise<string[]> =>
       .filter((key) => !['offset', 'computedOffset', 'easing', 'composite'].includes(key))
   );
 
+/** Stops the figure with nothing half-faded, because axe reads a faded name as low contrast. */
+const freeze = (figure: Locator): Promise<void> =>
+  figure.evaluate(async (el) => {
+    // An animation that just ended is not in the list, but its next step can still start one.
+    for (let quietFrames = 0; quietFrames < 2; quietFrames++) {
+      for (const animation of el.getAnimations({ subtree: true })) {
+        if (animation.playState !== 'running') continue;
+        animation.pause();
+        animation.currentTime = animation.effect!.getComputedTiming().endTime!;
+        quietFrames = -1;
+      }
+      await new Promise(requestAnimationFrame);
+    }
+  });
+
 /** Position of every control inside its figure. One decimal hides float noise from scrolling. */
 const controlBoxes = (figure: Locator) =>
   figure.evaluate((el) => {
@@ -90,6 +105,8 @@ for (const { slug, name } of EXPLAINERS) {
     test('has no accessibility violations after a press', async ({ page }) => {
       const figure = await open(page, slug, name);
       await figure.getByRole('button').first().click();
+      await page.waitForTimeout(300);
+      await freeze(figure);
       const { violations } = await new AxeBuilder({ page }).include(`[data-explainer="${name}"]`).analyze();
       expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
     });

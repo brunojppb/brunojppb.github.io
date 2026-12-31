@@ -20,16 +20,11 @@ top-right corner. But an even better way to let the user dismiss the modal is to
 let them click outside of the view in focus, without forcing them to hit the
 often too small **"x"** on top.
 
-Here is the live implementation of our modal component we will build during this
-post. Try it out on our
+Here is how the modal component we will build during this post behaves. You can
+also try the live implementation on our
 [Codesandbox](https://codesandbox.io/s/small-browser-vosod?file=/src/Modal.js).
 
-<iframe src="https://codesandbox.io/embed/react-custom-hooks-see0d?fontsize=14&hidenavigation=1&theme=dark&view=preview"
-     style="width:100%; height:500px; border:0; border-radius: 4px; overflow:hidden;"
-     title="react-custom-hooks"
-     allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
-     sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-   ></iframe>
+<figure data-explainer="click-away:target"></figure>
 
 For cases like this, you most probably want to watch for clicks or taps outside
 the main view, in this case, the modal, so you can take the correct action of
@@ -60,11 +55,12 @@ export default function Modal({ onClose, ...props }) {
     // which are able to handle clicks on Desktops and Taps on mobile devices
     // See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/pointerdown_event
     document.addEventListener("pointerdown", handleClick);
-    // Once our component unmount or update, we must remove the event listener
+    // Once our component unmounts, we must remove the event listener
     return () => document.removeEventListener("pointerdown", handleClick);
 
-    // Use the modalRef as dependency for the useEffect hook
-    // so whenever this reference changes, the listener will update
+    // The modalRef object never changes, so this effect does not run again when
+    // the modal renders. Its listener keeps calling the `onClose` of the first render.
+    // Our custom hook will fix that later in this post.
   }, [modalRef]);
 
   return (
@@ -135,20 +131,24 @@ lets break our custom hook down.
   component we want to watch for clicks "outside" of its boundaries. And a
   `onClickAway` callback, which will be executed once we detect a click outside.
 
-- We created a ref for the `useClickAway` callback using the `useRef` hook. This
-  will make sure that we have only one reference to our `useClickAway` callback
+- We created a ref for the `onClickAway` callback using the `useRef` hook. This
+  will make sure that we have only one reference to our `onClickAway` callback
   that is captured by our `useEffect` calls we will use later.
 
-- On our first useEffect call, we make sure to keep track of the `useClickAway`
-  reference. So in case our component updates the `useClickAway` reference, we
+- On our first useEffect call, we make sure to keep track of the `onClickAway`
+  callback. So in case our component passes a new `onClickAway` callback, we
   also have to update our internal reference inside our custom hook.
 
 - On our second useEffect call, this where rubber hits the road. If you pay
-  close attention, this call is exactly the same as we implemented in our modal
-  component. The only difference is that we are calling our `callbackRef`
-  reference for the `onClickAway` function instead. This is an extra layer of
-  check to make sure that we are calling the right reference of the callback
-  once a click happens outside of the view.
+  close attention, this call is almost the same as we implemented in our modal
+  component. The main difference is that we are calling our `callbackRef`
+  reference for the `onClickAway` function instead. And that fixes a bug in our
+  first version: its listener keeps calling the `onClose` from the first render
+  of the modal, even when the parent component passes a new one. This matters
+  when `onClose` reads props or state, because the old one still sees the old
+  values. With `callbackRef`, the listener calls the latest callback.
+
+<figure data-explainer="click-away:callback"></figure>
 
 With that in place, how can we use that in our modal component? Lets see how the
 code looks like now:

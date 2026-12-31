@@ -1,3 +1,4 @@
+import { mountClickAwayCallback, mountClickAwayTarget } from './click-away-view';
 import { mountFail2ban } from './fail2ban-view';
 import { mountSplitDns } from './split-dns-view';
 import { mountLockMachine } from './lock-machine-view';
@@ -8,6 +9,8 @@ import { mountRedisCluster } from './redis-cluster-view';
 import { mountRetryTimeline } from './retry-timeline';
 
 const MOUNTS: Record<string, (root: HTMLElement) => void> = {
+  'click-away:target': mountClickAwayTarget,
+  'click-away:callback': mountClickAwayCallback,
   'split-dns': mountSplitDns,
   'lock-terminals': mountLockTerminals,
   'lock-pool:acquire': (root) => mountLockPool(root, 'acquire'),

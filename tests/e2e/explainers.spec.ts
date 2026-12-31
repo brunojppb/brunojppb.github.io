@@ -431,3 +431,40 @@ test('the builds play to their end, and one job is always safe', async ({ page }
   await expect(part(figure, 'waiting')).toHaveText('10');
   await expect(part(figure, 'status')).toHaveText('The job got every repository. The server dropped nothing.');
 });
+
+const HOOKS_POST = 'using-custom-react-hooks-to-handle-components-external-events';
+
+test('a tap closes the modal only from outside, and removes its listener', async ({ page }) => {
+  const figure = await open(page, HOOKS_POST, 'click-away:target');
+  const box = (name: string) => figure.locator(`[data-box="${name}"]`);
+  await box('ok').click();
+  await expect(part(figure, 'result')).toHaveText('NOT CALLED');
+  await expect(part(figure, 'target')).toHaveText('button');
+  await expect(part(figure, 'listener')).toHaveText('1 LISTENER');
+  // The listener hears `pointerdown`, so a drag that ends outside started inside.
+  await box('body').dragTo(box('overlay'), { targetPosition: { x: 8, y: 200 } });
+  await expect(part(figure, 'target')).toHaveText('.modal-body');
+  await expect(part(figure, 'result')).toHaveText('NOT CALLED');
+  await box('overlay').click({ position: { x: 8, y: 200 } });
+  await expect(part(figure, 'listener')).toHaveText('0 LISTENERS');
+  await expect(box('modal')).toBeHidden();
+  await press(figure, 'TAP OUTSIDE');
+  await expect(part(figure, 'status')).toContainText('its listener is gone');
+  await expect(part(figure, 'result')).toHaveText('CALLED');
+  await press(figure, 'OPEN AGAIN');
+  await expect(box('modal')).toBeVisible();
+  await expect(part(figure, 'clock')).toHaveText('onClose() CALLS 1');
+});
+
+test('only the first version calls an old onClose', async ({ page }) => {
+  const figure = await open(page, HOOKS_POST, 'click-away:callback');
+  const calls = (id: string) => figure.locator(`[data-calls="${id}"]`);
+  // Fast presses all count.
+  for (let i = 0; i < 3; i++) await press(figure, 'RENDER PARENT');
+  await press(figure, 'TAP OUTSIDE');
+  await expect(calls('first')).toHaveText('CALLED onClose #15 RENDERS OLD');
+  await expect(calls('hook')).toHaveText('CALLED onClose #6CURRENT');
+  await press(figure, 'OPEN AGAIN');
+  await press(figure, 'TAP OUTSIDE');
+  await expect(calls('first')).toHaveText('CALLED onClose #8CURRENT');
+});
